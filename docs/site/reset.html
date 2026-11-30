@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>Reset your password · Ease</title>
+<!--
+  Password reset, completed in the browser.
+
+  Supabase's reset email sends people to the project's Site URL. With that left
+  at the default, the link lands on http://localhost:3000 — a page that exists
+  only on a developer's machine, so on a phone it dead-ends with
+  ERR_CONNECTION_REFUSED and the account is effectively unrecoverable.
+
+  Host this at https://easewellness.org/reset and point Supabase at it:
+    Authentication -> URL Configuration -> Site URL      = https://easewellness.org
+    Authentication -> URL Configuration -> Redirect URLs += https://easewellness.org/reset
+
+  Two link formats have to work here, because which one arrives depends on the
+  project's flow setting and can change under you:
+    ?code=...                        PKCE   -> exchangeCodeForSession
+    #access_token=...&type=recovery  implicit -> the client picks it up itself
+  Both are handled below rather than assuming one.
+
+  SUPABASE_URL and SUPABASE_ANON_KEY are publishable — the anon key ships inside
+  every copy of the app already, and row-level security is what protects the
+  data, not the secrecy of this key. Never put the service_role key here.
+-->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { --void:#06040B; --card:#140E22; --veil:#241A3C; --pearl:#F6F1F8; --ash:#B4A8C8;
+          --gloss:#FF2D87; --plasma:#7B4DFF; --alarm:#FF8A6B; --mint:#5FE3C0; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100dvh; display:grid; place-items:center; padding:24px;
+         background:
+           radial-gradient(90% 55% at 50% -8%, rgba(123,77,255,.26), transparent 70%),
+           radial-gradient(70% 45% at 92% 18%, rgba(255,45,135,.16), transparent 72%),
+           var(--void);
+         color:var(--pearl);
+         font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .card { width:100%; max-width:380px; background:var(--card); border:1px solid var(--veil);
+          border-radius:28px; padding:28px; }
+  h1 { margin:0 0 6px; font-size:26px; letter-spacing:-.01em; }
+  p  { margin:0 0 18px; font-size:14px; line-height:1.55; color:var(--ash); }
+  label { display:block; font-size:11px; font-weight:700; letter-spacing:.14em;
+          text-transform:uppercase; color:var(--ash); margin:0 0 8px; }
+  input { width:100%; padding:14px 16px; font-size:16px; color:var(--pearl);
+          background:#1C1430; border:1px solid var(--veil); border-radius:16px; outline:none; }
+  input:focus { border-color:var(--gloss); box-shadow:0 0 0 3px rgba(255,45,135,.12); }
+  button { width:100%; margin-top:18px; padding:15px; font-size:15px; font-weight:700;
+           color:#fff; border:0; border-radius:999px; cursor:pointer;
+           background:linear-gradient(104deg,#E01C77,#C9187A 48%,var(--plasma)); }
+  button[disabled] { opacity:.5; cursor:default; }
+  .msg { margin-top:16px; font-size:13.5px; line-height:1.5; }
+  .err { color:var(--alarm); }
+  .ok  { color:var(--mint); }
+  .hint { margin-top:18px; font-size:12px; color:#8C80A8; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Set a new password</h1>
+    <p id="intro">Choose a new password for your Ease account.</p>
+
+    <form id="form" hidden>
+      <label for="pw">New password</label>
+      <input id="pw" type="password" autocomplete="new-password" minlength="8"
+             placeholder="At least 8 characters" required />
+      <button id="submit" type="submit">Save new password</button>
+    </form>
+
+    <div id="msg" class="msg"></div>
+    <p class="hint" id="hint" hidden>Once it is saved, return to Ease and sign in with your new password.</p>
+  </main>
+
+<script>
+(async () => {
+  // Replace these two with your project's values before hosting.
+  const SUPABASE_URL = "https://xcqsqlfhwhqxihpkgiuh.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_ppDrwzm9yhAPDaqNJ9dS8Q_EAFRtzr9";
+
+  const msg = document.getElementById("msg");
+  const form = document.getElementById("form");
+  const intro = document.getElementById("intro");
+  const hint = document.getElementById("hint");
+  const say = (text, cls) => { msg.textContent = text; msg.className = "msg " + (cls || ""); };
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { detectSessionInUrl: true, flowType: "pkce", persistSession: false },
+  });
+
+  // PKCE puts a code in the query string; the implicit flow puts tokens in the
+  // fragment and the client consumes them on construction. Try the code path,
+  // then fall back to asking the client what it ended up with.
+  const code = new URLSearchParams(location.search).get("code");
+  if (code) {
+    const { error } = await sb.auth.exchangeCodeForSession(code);
+    if (error) {
+      say("That link is no longer valid. Reset links expire — request a new one from Ease.", "err");
+      return;
+    }
+  }
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    intro.textContent = "";
+    say("This link is invalid or has already been used. Open Ease, tap “Forgot your password?”, and use the newest email.", "err");
+    return;
+  }
+
+  form.hidden = false;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pw = document.getElementById("pw").value;
+    const button = document.getElementById("submit");
+    button.disabled = true;
+    say("Saving…");
+
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) {
+      say(error.message, "err");
+      button.disabled = false;
+      return;
+    }
+
+    form.hidden = true;
+    intro.textContent = "";
+    say("Password changed.", "ok");
+    hint.hidden = false;
+    // The recovery session has done its job; don't leave one sitting in a browser.
+    await sb.auth.signOut();
+  });
+})();
+</script>
+</body>
+</html>

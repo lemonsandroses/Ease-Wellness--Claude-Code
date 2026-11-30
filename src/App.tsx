@@ -5,6 +5,7 @@ import SettingsSheet from "@/components/SettingsSheet";
 import Splash from "@/screens/Splash";
 import Home from "@/screens/Home";
 import { useStore } from "@/lib/store";
+import { listenForRecovery } from "@/lib/deepLink";
 import { page } from "@/lib/motion";
 import type { Pillar } from "@/types";
 
@@ -29,7 +30,7 @@ function ScreenFallback() {
   );
 }
 
-type Stage = "onboarding" | "auth" | "app";
+type Stage = "onboarding" | "auth" | "recovery" | "app";
 
 /** The lit space every screen sits in. Fixed, so it never scrolls away. */
 function Atmosphere() {
@@ -42,12 +43,34 @@ function Atmosphere() {
   );
 }
 
+const SetPassword = lazy(() => import("@/screens/SetPassword"));
+
 export default function App() {
   const { state, ready } = useStore();
   const [splashDone, setSplashDone] = useState(false);
   // Set only when the user navigates somewhere the derived stage wouldn't send
   // them — signing out, or reaching sign-in from the onboarding screen.
   const [override, setOverride] = useState<Stage | null>(null);
+  // Set when the app is opened by the reset link in a password-recovery email.
+  const [recovering, setRecovering] = useState(false);
+  const [recoveryExpired, setRecoveryExpired] = useState(false);
+
+  useEffect(
+    () =>
+      listenForRecovery((outcome) => {
+        if (outcome === "recovery") {
+          setRecovering(true);
+          setRecoveryExpired(false);
+        } else if (outcome === "expired") {
+          // Send them to sign-in rather than a dead end; the message there
+          // tells them to request a fresh link.
+          setRecovering(false);
+          setRecoveryExpired(true);
+          setOverride("auth");
+        }
+      }),
+    [],
+  );
   const [tab, setTab] = useState<Tab>("home");
   const [pillar, setPillar] = useState<Pillar>("nutrition");
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -81,8 +104,20 @@ export default function App() {
 
   // Every feature is free. Nothing in the app is gated on payment.
   const derived: Stage = state.session ? "app" : state.profile.onboardedAt ? "auth" : "onboarding";
-  const stage = override ?? derived;
+  // Recovery wins over everything. The deep link establishes a session, so the
+  // derived stage would otherwise be "app" — dropping someone into their data
+  // with the old password still working and no prompt to change it.
+  const stage: Stage = recovering ? "recovery" : (override ?? derived);
   const clear = () => setOverride(null);
+
+  if (stage === "recovery") {
+    return (
+      <Suspense fallback={<ScreenFallback />}>
+        <Atmosphere />
+        <SetPassword onDone={() => setRecovering(false)} />
+      </Suspense>
+    );
+  }
 
   if (stage === "onboarding") {
     return (
@@ -96,7 +131,7 @@ export default function App() {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <Atmosphere />
-        <Auth onDone={clear} />
+        <Auth onDone={clear} linkExpired={recoveryExpired} />
       </Suspense>
     );
   }

@@ -1,0 +1,129 @@
+<!--
+  Password reset, as a Hostinger Website Builder "Embed code" element.
+
+  The Builder hosts the site itself, so there is no public_html to upload a
+  normal page into. What it does give you is an embed element, which takes a
+  fragment of HTML — no <html>, <head> or <body> wrapper. That is what this is.
+
+  HOW TO USE
+    1. Builder -> Pages -> Add page -> blank, slug: reset
+    2. Drag an "Embed code" / "Custom code" element onto it
+    3. Paste everything below
+    4. Replace SUPABASE_URL and SUPABASE_ANON_KEY on the two marked lines
+    5. Publish
+
+  Then in Supabase -> Authentication -> URL Configuration:
+       Site URL        https://easewellness.org
+       Redirect URLs   https://easewellness.org/reset
+
+  ONE THING TO CHECK FIRST
+  Some builders render embedded code inside a sandboxed iframe. If this one
+  does, the script cannot read the recovery token out of the page's address,
+  because it would be reading the iframe's address instead. Rather than fail
+  with a blank screen, the code below detects that and says so plainly — if you
+  see that message, the embed route is out and the fallback in
+  docs/site/README-reset.md is the way.
+
+  SUPABASE_ANON_KEY is publishable: it already ships inside every copy of the
+  app, and row-level security is what protects the data. Never paste the
+  service_role key into a web page.
+-->
+
+<div id="ease-reset" style="
+  max-width:380px;margin:0 auto;padding:28px;border-radius:28px;
+  background:#140E22;border:1px solid #241A3C;color:#F6F1F8;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <h2 style="margin:0 0 6px;font-size:24px;">Set a new password</h2>
+  <p id="er-intro" style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#B4A8C8;">
+    Choose a new password for your Ease account.
+  </p>
+
+  <form id="er-form" hidden>
+    <label for="er-pw" style="display:block;font-size:11px;font-weight:700;letter-spacing:.14em;
+      text-transform:uppercase;color:#B4A8C8;margin:0 0 8px;">New password</label>
+    <input id="er-pw" type="password" autocomplete="new-password" minlength="8" required
+      placeholder="At least 8 characters" style="width:100%;box-sizing:border-box;padding:14px 16px;
+      font-size:16px;color:#F6F1F8;background:#1C1430;border:1px solid #241A3C;border-radius:16px;outline:none;" />
+    <button id="er-submit" type="submit" style="width:100%;margin-top:18px;padding:15px;font-size:15px;
+      font-weight:700;color:#fff;border:0;border-radius:999px;cursor:pointer;
+      background:linear-gradient(104deg,#E01C77,#C9187A 48%,#7B4DFF);">Save new password</button>
+  </form>
+
+  <div id="er-msg" style="margin-top:16px;font-size:13.5px;line-height:1.5;"></div>
+  <p id="er-hint" hidden style="margin-top:18px;font-size:12px;color:#8C80A8;">
+    Now return to Ease and sign in with your new password.
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var SUPABASE_URL = "https://xcqsqlfhwhqxihpkgiuh.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_ppDrwzm9yhAPDaqNJ9dS8Q_EAFRtzr9";              
+
+  var msg = document.getElementById("er-msg");
+  var form = document.getElementById("er-form");
+  var intro = document.getElementById("er-intro");
+  var hint = document.getElementById("er-hint");
+  function say(t, colour) { msg.textContent = t; msg.style.color = colour || "#B4A8C8"; }
+  var ERR = "#FF8A6B", OK = "#5FE3C0";
+
+  // The recovery token lives in the address of the page the user opened. If
+  // this code is running inside an iframe, that address is the iframe's, not
+  // the page's — so read the top window where possible and say so clearly when
+  // it is blocked, instead of showing an empty form that can never work.
+  var href = null;
+  try { href = (window.top && window.top.location.href) || window.location.href; }
+  catch (e) { href = null; }
+  if (!href) {
+    say("This embed is sandboxed, so it cannot read the reset link. Host the reset page separately — see the README.", ERR);
+    return;
+  }
+
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { detectSessionInUrl: false, flowType: "pkce", persistSession: false },
+  });
+
+  function parse(url) {
+    var out = {};
+    var q = url.indexOf("?"), h = url.indexOf("#");
+    if (q !== -1) new URLSearchParams(url.slice(q + 1).split("#")[0]).forEach(function (v, k) { out[k] = v; });
+    if (h !== -1) new URLSearchParams(url.slice(h + 1)).forEach(function (v, k) { out[k] = v; });
+    return out;
+  }
+
+  var p = parse(href);
+
+  (async function () {
+    // Two link shapes, because which one Supabase sends depends on a project
+    // setting that can change without the page knowing.
+    if (p.code) {
+      var ex = await sb.auth.exchangeCodeForSession(p.code);
+      if (ex.error) { say("That link has expired. Request a new one from Ease.", ERR); return; }
+    } else if (p.access_token && p.refresh_token) {
+      var st = await sb.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token });
+      if (st.error) { say("That link has expired. Request a new one from Ease.", ERR); return; }
+    } else {
+      intro.textContent = "";
+      say("Open this page from the reset link in your email. Links can only be used once.", ERR);
+      return;
+    }
+
+    form.hidden = false;
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var btn = document.getElementById("er-submit");
+      btn.disabled = true;
+      say("Saving…");
+      var r = await sb.auth.updateUser({ password: document.getElementById("er-pw").value });
+      if (r.error) { say(r.error.message, ERR); btn.disabled = false; return; }
+      form.hidden = true;
+      intro.textContent = "";
+      say("Password changed.", OK);
+      hint.hidden = false;
+      await sb.auth.signOut(); // don't leave a recovery session sitting in a browser
+    });
+  })();
+})();
+</script>

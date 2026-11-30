@@ -25,12 +25,16 @@ function friendly(message: string): string {
   return "That did not go through. Try again in a moment.";
 }
 
-export default function Auth({ onDone }: { onDone: () => void }) {
+export default function Auth({ onDone, linkExpired = false }: { onDone: () => void; linkExpired?: boolean }) {
   const { state } = useStore();
   const [mode, setMode] = useState<Mode>(state.profile.onboardedAt ? "signup" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    // Set when a password-reset link was opened but had already been used or
+    // had expired. Saying nothing would look like the link simply did nothing.
+    linkExpired ? "That reset link has expired or was already used. Request a new one below." : "",
+  );
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
