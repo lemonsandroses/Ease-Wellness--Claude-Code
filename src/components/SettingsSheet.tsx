@@ -101,6 +101,22 @@ export default function SettingsSheet({
                     : "Saved on this device."}
             </p>
           ) : null}
+
+          {/* App Store Review Guideline 5.1.1(i): the privacy policy link must
+              be in the App Store Connect metadata *and* reachable inside the
+              app. Settings described the policy in prose but never linked to
+              it, which is a rejection on its own for a health app. */}
+          {/* Only the privacy policy, because only it is published. A Terms
+              link pointing at a 404 inside the app would be worse than no link
+              at all — add it back once easewellness.org/terms is live. */}
+          <a
+            href="https://easewellness.org/privacy-policy"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 inline-flex min-h-[44px] items-center text-[13px] font-semibold text-plasma-bright underline underline-offset-4"
+          >
+            Privacy policy
+          </a>
         </section>
       </div>
 
