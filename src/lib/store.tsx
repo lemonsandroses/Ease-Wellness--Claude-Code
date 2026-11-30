@@ -8,15 +8,47 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { AppState, CalendarItem, DayLog, Meal, Profile } from "@/types";
+import type { AppState, CalendarItem, DayLog, Profile } from "@/types";
 import { emptyProfile, emptyState } from "./defaults";
 import { supabase, isConfigured } from "./supabase";
 import * as remote from "./remote";
 import { today } from "./date";
 import { qualifyingAchievements } from "./progress";
+import { reconcile } from "./reconcile";
 import { signOutProviders } from "./socialAuth";
 
 const KEY = "ease.state.v1";
+
+/**
+ * The outbound write queue, kept on disk rather than only in memory.
+ *
+ * It used to be a ref and nothing else, so every unsent write died with the
+ * process: log something on a bad connection, swipe the app away, and the push
+ * never happened. Reconciliation now rescues those rows on the next hydrate,
+ * but that costs a full round trip and only works once the user signs in
+ * again. Persisting the queue means the retry simply resumes.
+ */
+const QUEUE_KEY = "ease.queue.v1";
+
+function readQueue(): Pending[] {
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as Pending[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeQueue(q: Pending[]) {
+  try {
+    if (q.length) localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+    else localStorage.removeItem(QUEUE_KEY);
+  } catch {
+    // Quota or private mode. Reconciliation on the next hydrate is the backstop.
+  }
+}
 
 export { emptyProfile };
 
@@ -26,8 +58,6 @@ export type SyncStatus = "local" | "loading" | "synced" | "offline";
 type Pending =
   | { kind: "profile" }
   | { kind: "log"; date: string }
-  | { kind: "meal"; id: string }
-  | { kind: "meal-delete"; id: string }
   | { kind: "event"; id: string }
   | { kind: "event-delete"; id: string }
   | { kind: "achievement"; id: string };
@@ -44,11 +74,36 @@ function permanent(err: unknown): boolean {
   return typeof code === "string" && (/^(22|23)/.test(code) || code === "42501");
 }
 
+/**
+ * Data belonging to features that no longer exist.
+ *
+ * Meal logging was removed, but `read` merges whatever it finds in storage, so
+ * every existing install would carry its old meal rows — names, calories,
+ * photo paths — forever, and write them back on every save. The privacy policy
+ * says Ease does not collect this; the device should agree.
+ */
+const RETIRED_STATE_KEYS = ["meals"] as const;
+
+/** IndexedDB databases owned by removed features. */
+const RETIRED_DATABASES = ["ease-photos"] as const;
+
+function dropRetiredData() {
+  try {
+    // Meal photos were held in IndexedDB by builds 7 and 8. The code that
+    // managed them is gone, which would leave the images on the device with
+    // nothing able to reach or delete them — including "delete my data".
+    for (const name of RETIRED_DATABASES) indexedDB?.deleteDatabase(name);
+  } catch {
+    // Unsupported or blocked. Nothing else depends on this succeeding.
+  }
+}
+
 function read(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return emptyState;
     const saved = JSON.parse(raw) as Partial<AppState>;
+    for (const key of RETIRED_STATE_KEYS) delete (saved as Record<string, unknown>)[key];
     // The profile is merged field by field, not swapped wholesale: a cache
     // written by an older build is missing anything added since, and code that
     // reads e.g. profile.focus.length would throw on an existing install.
@@ -73,8 +128,6 @@ interface Store {
   ready: boolean;
   saveProfile: (patch: Partial<Profile>) => void;
   saveLog: (log: DayLog) => void;
-  addMeal: (meal: Meal) => void;
-  removeMeal: (id: string) => void;
   saveEvent: (event: CalendarItem) => void;
   removeEvent: (id: string) => void;
   grant: (id: string) => void;
@@ -89,7 +142,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SyncStatus>(isConfigured ? "loading" : "local");
   const [ready, setReady] = useState(!isConfigured);
   const userId = useRef<string | null>(null);
-  const pending = useRef<Pending[]>([]);
+  const pending = useRef<Pending[]>(readQueue());
   const flushing = useRef(false);
   /** Consecutive failed flushes — drives the retry backoff. */
   const attempt = useRef(0);
@@ -100,6 +153,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => write(state), [state]);
 
+  // Clear out anything left by features that have since been removed.
+  useEffect(dropRetiredData, []);
+
   /** Replay queued writes. Anything still failing stays queued for next time. */
   const flush = useCallback(async () => {
     const uid = userId.current;
@@ -108,6 +164,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     flushing.current = true;
     const queue = pending.current;
     pending.current = [];
+    // The on-disk copy is deliberately NOT cleared here. If the process dies
+    // mid-flush — the very case this queue exists for — clearing first would
+    // lose exactly the writes being rescued. Every push is an upsert, so the
+    // worst case of keeping them is one redundant round trip on next launch.
+    // A duplicate request is cheap; a deleted health log is not.
     const failed: Pending[] = [];
 
     for (const op of queue) {
@@ -118,11 +179,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const log = s.logs.find((l) => l.date === op.date);
           if (log) await remote.pushLog(log, uid);
         }
-        if (op.kind === "meal") {
-          const meal = s.meals.find((m) => m.id === op.id);
-          if (meal) await remote.pushMeal(meal, uid);
-        }
-        if (op.kind === "meal-delete") await remote.deleteMeal(op.id, uid);
         if (op.kind === "event") {
           const event = s.events.find((e) => e.id === op.id);
           if (event) await remote.pushEvent(event, uid);
@@ -145,6 +201,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
 
     pending.current = [...failed, ...pending.current];
+    writeQueue(pending.current);
     flushing.current = false;
     setStatus(pending.current.length ? "offline" : "synced");
 
@@ -177,16 +234,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         (p) => !(p.kind === op.kind && JSON.stringify(p) === JSON.stringify(op)),
       );
       pending.current.push(op);
+      writeQueue(pending.current);
       void flush();
     },
     [flush],
   );
 
   /**
-   * Pull everything from the server and adopt it as truth — except when this is
-   * a brand-new account. Onboarding happens before sign-up, so the local profile
-   * holds answers the server row (created blank by a trigger) does not. Adopting
-   * the server copy there would silently erase the user's calibration.
+   * Pull everything from the server and reconcile it with what is on the device.
+   *
+   * Two things must survive this. Onboarding happens before sign-up, so on a
+   * brand-new account the local profile holds answers the server row (created
+   * blank by a trigger) does not. And at any time the device may hold logs that
+   * have not reached the server yet — the write queue is in memory, so a kill
+   * or a dropped connection strands them. Neither may be overwritten by the
+   * server's version of events.
    */
   const hydrate = useCallback(
     async (uid: string) => {
@@ -203,11 +265,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           // First sync of a new account: push everything gathered before sign-up.
           enqueue({ kind: "profile" });
           for (const log of local.logs) enqueue({ kind: "log", date: log.date });
-          for (const meal of local.meals) enqueue({ kind: "meal", id: meal.id });
           for (const event of local.events) enqueue({ kind: "event", id: event.id });
         } else {
-          setState((s) => ({ ...s, ...data }));
-          setStatus("synced");
+          // Merge, never replace — see lib/reconcile for why. Adopting the
+          // server wholesale used to delete logs that had not been pushed yet.
+          const merged = reconcile(data, local);
+          setState((s) => ({ ...s, ...data, logs: merged.logs, events: merged.events, achievements: merged.achievements }));
+
+          for (const date of merged.unsyncedLogDates) enqueue({ kind: "log", date });
+          for (const id of merged.unsyncedEventIds) enqueue({ kind: "event", id });
+          const behind = merged.unsyncedLogDates.length + merged.unsyncedEventIds.length;
+          setStatus(behind ? "offline" : "synced");
         }
       } catch (err) {
         console.error("Could not load your data from the server", err);
@@ -218,29 +286,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     [enqueue],
   );
-
-  /**
-   * Upload photos taken before there was an account.
-   *
-   * A photo can be captured signed out, in which case it is kept in IndexedDB
-   * and the meal row carries no path. The moment a session exists those get
-   * sent up and the rows patched, so a meal logged before signing up keeps its
-   * photo afterwards instead of quietly losing it.
-   */
-  const syncPendingPhotos = useCallback(async (uid: string) => {
-    const { pendingIds } = await import("./photoStore");
-    const ids = await pendingIds();
-    if (!ids.length) return;
-    const { uploadPendingPhotos } = await import("./mealPhoto");
-    await uploadPendingPhotos(uid, ids, (mealId, path) => {
-      setState((s) => {
-        const meals = s.meals.map((m) => (m.id === mealId ? { ...m, photoPath: path } : m));
-        const updated = meals.find((m) => m.id === mealId);
-        if (updated) void remote.pushMeal(updated, uid).catch(() => {});
-        return { ...s, meals };
-      });
-    });
-  }, []);
 
   // Track the Supabase session and hydrate whenever it changes.
   useEffect(() => {
@@ -262,7 +307,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // one would multiply load for no new data.
       if (session && event !== "TOKEN_REFRESHED") {
         void hydrate(session.user.id);
-        void syncPendingPhotos(session.user.id);
       } else if (session) {
         void flush();
       } else {
@@ -342,22 +386,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [enqueue],
   );
 
-  const addMeal = useCallback(
-    (meal: Meal) => {
-      setState((s) => ({ ...s, meals: [meal, ...s.meals] }));
-      enqueue({ kind: "meal", id: meal.id });
-    },
-    [enqueue],
-  );
-
-  const removeMeal = useCallback(
-    (id: string) => {
-      setState((s) => ({ ...s, meals: s.meals.filter((m) => m.id !== id) }));
-      enqueue({ kind: "meal-delete", id });
-    },
-    [enqueue],
-  );
-
   const saveEvent = useCallback(
     (event: CalendarItem) => {
       setState((s) => ({
@@ -408,20 +436,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const eraseEverything = useCallback(async () => {
     if (userId.current) await remote.deleteAccount();
     pending.current = [];
+    writeQueue(pending.current);
     await signOutProviders().catch(() => {});
     await supabase?.auth.signOut();
     userId.current = null;
     localStorage.removeItem(KEY);
-    // Photographs of someone's meals are health data by context. "Delete
-    // everything" has to mean the IndexedDB copies too, not just the rows.
-    await import("./photoStore").then((m) => m.clearPhotos()).catch(() => {});
     setState(emptyState);
     setStatus("local");
   }, []);
 
   const value = useMemo(
-    () => ({ state, status, ready, saveProfile, saveLog, addMeal, removeMeal, saveEvent, removeEvent, grant, signOut, eraseEverything }),
-    [state, status, ready, saveProfile, saveLog, addMeal, removeMeal, saveEvent, removeEvent, grant, signOut, eraseEverything],
+    () => ({ state, status, ready, saveProfile, saveLog, saveEvent, removeEvent, grant, signOut, eraseEverything }),
+    [state, status, ready, saveProfile, saveLog, saveEvent, removeEvent, grant, signOut, eraseEverything],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

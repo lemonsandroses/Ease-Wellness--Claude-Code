@@ -14,7 +14,10 @@ import assert from "node:assert/strict";
 import { addDays, daysBetween, isAdult, lastNDays, toKey, fromKey } from "@/lib/date";
 import { computeCycleState, phaseForDay, periodStarts, PHASE_RANGE } from "@/lib/cycle";
 import { buildInsights } from "@/lib/insights";
-import type { DayLog, Meal, Profile } from "@/types";
+import { reconcile } from "@/lib/reconcile";
+import { computeStreak, qualifyingAchievements } from "@/lib/progress";
+import { emptyState } from "@/lib/defaults";
+import type { CalendarItem, DayLog, Profile } from "@/types";
 
 const profile = (over: Partial<Profile> = {}): Profile =>
   ({
@@ -235,7 +238,7 @@ test("buildInsights never exceeds its limit and always reports what it checked",
       sleepHours: 7,
     }),
   );
-  const r = buildInsights(logs, [] as Meal[], profile(), 2);
+  const r = buildInsights(logs, profile(), 2);
   assert.ok(r.insights.length <= 2, "limit not respected");
   assert.ok(r.checked > 0, "checked count must be reported");
   assert.ok(r.days > 0);
@@ -248,4 +251,162 @@ test("buildInsights tolerates sparse input without throwing", () => {
   // A long run of days where only bleeding was ever recorded.
   const sparse = Array.from({ length: 60 }, (_, i) => day(addDays("2026-09-01", i)));
   assert.doesNotThrow(() => buildInsights(sparse, [], profile()));
+});
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Sync reconciliation, and two hundred days of use.
+
+   A log that saves, reports success, and is gone by the next launch is the
+   worst failure this app can have: it is someone's health record, and the
+   loss is silent. It happened because the write queue lives in memory and
+   hydrate adopted the server's rows wholesale, deleting anything that had not
+   been pushed yet. These tests pin the rule that replaced it — the device
+   never loses a write it has not managed to send.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+const log = (date: string, over: Partial<DayLog> = {}): DayLog => ({
+  date,
+  bleeding: "none",
+  symptoms: { cramps: 1 },
+  energy: 3,
+  mood: "Steady",
+  sleepHours: 7,
+  stress: 2,
+  loggedAt: `${date}T12:00:00.000Z`,
+  ...over,
+});
+
+const side = (logs: DayLog[] = [], events: CalendarItem[] = [], achievements: Record<string, string> = {}) => ({
+  logs,
+  events,
+  achievements,
+});
+
+test("a log the server has never seen survives hydrate and is re-queued", () => {
+  const server = side([log("2026-01-01")]);
+  const local = side([log("2026-01-01"), log("2026-01-02")]);
+
+  const r = reconcile(server, local);
+
+  assert.equal(r.logs.length, 2, "the unsynced day must not be dropped");
+  assert.ok(r.logs.some((l) => l.date === "2026-01-02"));
+  assert.deepEqual(r.unsyncedLogDates, ["2026-01-02"], "and must be queued for a retry");
+});
+
+test("a local edit newer than the server's copy wins", () => {
+  const server = side([log("2026-01-01", { loggedAt: "2026-01-01T09:00:00.000Z", energy: 1 })]);
+  const local = side([log("2026-01-01", { loggedAt: "2026-01-01T18:00:00.000Z", energy: 5 })]);
+
+  const r = reconcile(server, local);
+
+  assert.equal(r.logs.length, 1);
+  assert.equal(r.logs[0].energy, 5, "the later edit is the real one");
+  assert.deepEqual(r.unsyncedLogDates, ["2026-01-01"]);
+});
+
+test("the server wins when it holds the newer copy, and nothing is re-queued", () => {
+  const server = side([log("2026-01-01", { loggedAt: "2026-01-01T18:00:00.000Z", energy: 5 })]);
+  const local = side([log("2026-01-01", { loggedAt: "2026-01-01T09:00:00.000Z", energy: 1 })]);
+
+  const r = reconcile(server, local);
+
+  assert.equal(r.logs[0].energy, 5);
+  assert.deepEqual(r.unsyncedLogDates, [], "no write is outstanding");
+});
+
+test("a blank server does not wipe a device full of logs", () => {
+  const local = side(lastNDays(30).map((d) => log(d)));
+
+  const r = reconcile(side(), local);
+
+  assert.equal(r.logs.length, 30, "this is the bug that lost a day of logging");
+  assert.equal(r.unsyncedLogDates.length, 30, "every one of them needs pushing");
+});
+
+test("reconcile returns logs in date order however they arrive", () => {
+  const server = side([log("2026-01-03"), log("2026-01-01")]);
+  const local = side([log("2026-01-02")]);
+
+  const dates = reconcile(server, local).logs.map((l) => l.date);
+
+  assert.deepEqual(dates, ["2026-01-01", "2026-01-02", "2026-01-03"]);
+});
+
+test("achievements accumulate, and the earlier grant date is kept", () => {
+  const server = side([], [], { first_log: "2026-02-01", consistent_7: "2026-02-07" });
+  const local = side([], [], { first_log: "2026-01-15", first_cycle: "2026-01-20" });
+
+  const r = reconcile(server, local);
+
+  assert.equal(r.achievements.first_log, "2026-01-15", "you earned it when you earned it");
+  assert.equal(r.achievements.first_cycle, "2026-01-20", "a local-only badge is kept");
+  assert.equal(r.achievements.consistent_7, "2026-02-07", "a server-only badge is kept");
+});
+
+test("two hundred days of daily logging survive a sync on every single day", () => {
+  const days = lastNDays(200);
+
+  // Build the history one day at a time, hydrating after each — which is what
+  // happens in life: open the app, log, come back tomorrow. Every other day
+  // the push fails, so that day exists only on the device when hydrate runs.
+  let server = side();
+  let local = side();
+
+  for (const [i, date] of days.entries()) {
+    local = { ...local, logs: [...local.logs, log(date)] };
+
+    const r = reconcile(server, local);
+    local = { logs: r.logs, events: r.events, achievements: r.achievements };
+
+    // Odd days reach the server; even days are stranded in the dead queue.
+    if (i % 2 === 0) server = { ...server, logs: [...server.logs, log(date)] };
+  }
+
+  assert.equal(local.logs.length, 200, "not one day may be lost");
+  assert.deepEqual(
+    local.logs.map((l) => l.date),
+    days,
+    "and they must still be the right days, in order",
+  );
+
+  const streak = computeStreak(local.logs);
+  assert.equal(streak.current, 200, "two hundred unbroken days is a two hundred day streak");
+  assert.equal(streak.longest, 200);
+});
+
+test("two hundred days of logging produce patterns rather than silence", () => {
+  const days = lastNDays(200);
+
+  // A real signal to find: short sleep is followed by low energy and cramps.
+  const logs: DayLog[] = days.map((date, i) => {
+    const short = i % 3 === 0;
+    return log(date, {
+      sleepHours: short ? 5 : 8,
+      energy: short ? 2 : 4,
+      stress: short ? 4 : 2,
+      symptoms: short ? { cramps: 2, fatigue: 2 } : {},
+      bleeding: i % 28 < 4 ? "medium" : "none",
+    });
+  });
+
+  const report = buildInsights(logs, profile(), 4);
+
+  assert.ok(report.insights.length > 0, "two hundred days with a real signal must surface something");
+  assert.ok(report.insights.length <= 4, "and must respect the limit");
+  for (const insight of report.insights) {
+    assert.ok(insight.text.trim().length > 0, "every insight needs something to say");
+    assert.ok(insight.n > 0, "and must report how much data it rests on");
+  }
+});
+
+test("two hundred days of logging unlock the consistency badges", () => {
+  const logs = lastNDays(200).map((d) => log(d));
+  const earned = qualifyingAchievements({
+    ...emptyState,
+    logs,
+  });
+
+  for (const id of ["first_log", "consistent_7", "consistent_30", "consistent_90", "first_pattern"]) {
+    assert.ok(earned.has(id), `${id} should be earned after two hundred days`);
+  }
 });
