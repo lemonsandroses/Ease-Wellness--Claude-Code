@@ -67,7 +67,7 @@ described in the Privacy Policy.
 ## 4. Cost
 
 **Ease is free.** Every feature is available to every account: cycle tracking,
-the calendar, meal and symptom logging, the full body guidance, patterns and
+the calendar, symptom logging, the full body guidance, patterns and
 badges.
 
 Ease contains **no in-app purchases and no subscriptions**. We use no payment

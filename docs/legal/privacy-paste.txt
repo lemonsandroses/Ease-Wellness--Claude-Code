@@ -45,7 +45,6 @@ This is sensitive personal data and we treat it accordingly. It is whatever you 
 • Your typical cycle length, period length and last period start date
 • Energy, mood, stress and sleep entries
 • Movement and exercise entries
-• Meals and their nutritional breakdown
 • Free-text notes you write against any day
 • The health focus areas and baseline symptoms you chose during onboarding
 

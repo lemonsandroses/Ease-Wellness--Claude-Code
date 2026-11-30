@@ -22,7 +22,7 @@ import { daysBetween, lastNDays, shortDate, today } from "@/lib/date";
 import { computeStreak, nextMilestone, qualifyingAchievements } from "@/lib/progress";
 import { buildInsights } from "@/lib/insights";
 import { useStore } from "@/lib/store";
-import type { Achievement, DayLog, Meal, Profile, SymptomId } from "@/types";
+import type { Achievement, DayLog, Profile, SymptomId } from "@/types";
 
 const RANGES = [
   { id: 7, label: "Week" },
@@ -52,10 +52,6 @@ export default function Patterns() {
   const logsInRange = useMemo(
     () => state.logs.filter((l) => window.includes(l.date)),
     [state.logs, window],
-  );
-  const mealsInRange = useMemo(
-    () => state.meals.filter((m) => window.includes(m.date)),
-    [state.meals, window],
   );
 
   const milestones = ACHIEVEMENTS.filter((a) => a.threshold);
@@ -205,13 +201,12 @@ export default function Patterns() {
           <SymptomTrend logs={logsInRange} ids={["cramps", "bloating", "headache"]} title="Pain and bloating" />
           <EnergySleep logs={logsInRange} />
           <MoodSpread logs={logsInRange} />
-          <NutritionCard meals={mealsInRange} days={window.length} />
           <MovementCard logs={logsInRange} />
           {/* Device-derived, so it sits after the things you logged yourself. Renders
               nothing at all until the native Screen Time plugin is in the build. */}
           <ScreenTimeCard logs={logsInRange} />
           <Consistency logs={state.logs} />
-          <Insights logs={state.logs} meals={state.meals} profile={state.profile} />
+          <Insights logs={state.logs} profile={state.profile} />
         </div>
       )}
 
@@ -489,91 +484,6 @@ function MoodSpread({ logs }: { logs: DayLog[] }) {
   );
 }
 
-function NutritionCard({
-  meals,
-  days,
-}: {
-  meals: { date: string; protein: number; fibre: number; calories: number; source?: "manual" | "ai" }[];
-  days: number;
-}) {
-  const byDate: Record<string, { protein: number; fibre: number; calories: number }> = {};
-  meals.forEach((m) => {
-    byDate[m.date] = byDate[m.date] ?? { protein: 0, fibre: 0, calories: 0 };
-    byDate[m.date].protein += m.protein;
-    byDate[m.date].fibre += m.fibre;
-    byDate[m.date].calories += m.calories;
-  });
-  const data = Object.entries(byDate)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, v]) => ({ label: shortDate(date), ...v }));
-
-  const avg = (pick: (d: (typeof data)[number]) => number) =>
-    data.length ? Math.round(data.reduce((s, d) => s + pick(d), 0) / data.length) : 0;
-  const avgProtein = avg((d) => d.protein);
-  const avgFibre = avg((d) => d.fibre);
-  const avgCalories = avg((d) => d.calories);
-
-  // Days whose calories came wholly from a photo estimate carry more error than
-  // a deliberate entry, so the card says how much of the range that covers
-  // rather than presenting every figure as equally solid.
-  const estimated = meals.filter((m) => m.source === "ai").length;
-
-  return (
-    <Card>
-      <Eyebrow>Nutrition</Eyebrow>
-      <h3 className="mt-1 text-[17px] font-semibold text-pearl">Calories, protein and fibre</h3>
-      {!data.length ? (
-        <p className="mt-3 text-[13px] leading-relaxed text-ash">
-          No meals logged in this range. These two numbers move your symptoms more than anything else you can track.
-        </p>
-      ) : (
-        <>
-          <div className="mt-3 grid grid-cols-3 gap-3">
-            <div>
-              <p className="numeral text-[28px] text-pearl">{avgCalories}</p>
-              <p className="eyebrow mt-1">Avg kcal</p>
-            </div>
-            <div>
-              <p className="numeral text-[28px] text-pearl">{avgProtein}g</p>
-              <p className="eyebrow mt-1">Protein · 60</p>
-            </div>
-            <div>
-              <p className="numeral text-[28px] text-pearl">{avgFibre}g</p>
-              <p className="eyebrow mt-1">Fibre · 30</p>
-            </div>
-          </div>
-
-          {/* Calories run on their own axis: a 2,000kcal bar beside a 20g one
-              flattens the macros into an unreadable strip. */}
-          <ChartFrame>
-            <BarChart data={data} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="#241A3C" />
-              <XAxis dataKey="label" {...axis} minTickGap={24} />
-              <YAxis {...axis} />
-              <Tooltip {...tooltipStyle} cursor={{ fill: "rgba(174,147,255,0.1)" }} />
-              <Bar dataKey="calories" name="Calories" fill={GILT} radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ChartFrame>
-          <ChartFrame>
-            <BarChart data={data} margin={{ top: 8, right: 4, left: -26, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="#241A3C" />
-              <XAxis dataKey="label" {...axis} minTickGap={24} />
-              <YAxis {...axis} />
-              <Tooltip {...tooltipStyle} cursor={{ fill: "rgba(174,147,255,0.1)" }} />
-              <Bar dataKey="protein" name="Protein" fill={GLOSS} radius={[4, 4, 0, 0]} />
-              <Bar dataKey="fibre" name="Fibre" fill={PLASMA} radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ChartFrame>
-          <p className="mt-2 text-[12.5px] text-ash">
-            Logged on {data.length} of the last {days} days.
-            {estimated ? ` ${estimated} meal${estimated === 1 ? "" : "s"} estimated from a photo.` : ""}
-          </p>
-        </>
-      )}
-    </Card>
-  );
-}
-
 function MovementCard({ logs }: { logs: DayLog[] }) {
   const counts: Record<string, number> = {};
   logs.forEach((l) => {
@@ -635,8 +545,8 @@ function Consistency({ logs }: { logs: DayLog[] }) {
   );
 }
 
-function Insights({ logs, meals, profile }: { logs: DayLog[]; meals: Meal[]; profile: Profile }) {
-  const report = useMemo(() => buildInsights(logs, meals, profile), [logs, meals, profile]);
+function Insights({ logs, profile }: { logs: DayLog[]; profile: Profile }) {
+  const report = useMemo(() => buildInsights(logs, profile), [logs, profile]);
 
   return (
     <Card>
@@ -655,7 +565,7 @@ function Insights({ logs, meals, profile }: { logs: DayLog[]; meals: Meal[]; pro
         <>
           <p className="mt-3 text-[13px] leading-relaxed text-ash">
             Ease checked {report.checked} relationships across your {report.days} logged days — sleep, stress,
-            nutrition, movement and every symptom against your cycle — and nothing stood out strongly enough to be
+            movement and every symptom against your cycle — and nothing stood out strongly enough to be
             worth calling a pattern yet.
           </p>
           <p className="mt-2 text-[13px] leading-relaxed text-ash">

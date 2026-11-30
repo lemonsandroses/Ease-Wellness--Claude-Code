@@ -1,4 +1,4 @@
-import type { DayLog, Meal, Profile } from "@/types";
+import type { DayLog, Profile } from "@/types";
 import { SYMPTOM_LABEL, SYMPTOMS } from "@/data/content";
 import { daysBetween } from "./date";
 import { periodStarts, phaseForDay } from "./cycle";
@@ -23,7 +23,7 @@ import { periodStarts, phaseForDay } from "./cycle";
  *    doctor, not a finding.
  */
 
-export type InsightKind = "cycle" | "sleep" | "stress" | "nutrition" | "movement" | "symptom";
+export type InsightKind = "cycle" | "sleep" | "stress" | "movement" | "symptom";
 
 export interface Insight {
   id: string;
@@ -132,13 +132,11 @@ interface Day {
   cycleDay: number | null;
   phase: ReturnType<typeof phaseForDay> | null;
   load: number;
-  protein: number;
-  fibre: number;
 }
 
 const loadOf = (l: DayLog) => Object.values(l.symptoms).reduce((s, v) => s + (v ?? 0), 0);
 
-function shape(logs: DayLog[], meals: Meal[], profile: Profile): Day[] {
+function shape(logs: DayLog[], profile: Profile): Day[] {
   const sorted = [...logs].sort((a, b) => a.date.localeCompare(b.date));
   const starts = periodStarts(sorted);
 
@@ -146,26 +144,15 @@ function shape(logs: DayLog[], meals: Meal[], profile: Profile): Day[] {
   for (let i = 1; i < starts.length; i++) lengths.push(daysBetween(starts[i - 1], starts[i]));
   const cycleLength = lengths.length ? Math.round(mean(lengths)) : profile.cycleLength;
 
-  const byDate = new Map<string, { protein: number; fibre: number }>();
-  for (const m of meals) {
-    const cur = byDate.get(m.date) ?? { protein: 0, fibre: 0 };
-    cur.protein += m.protein;
-    cur.fibre += m.fibre;
-    byDate.set(m.date, cur);
-  }
-
   return sorted.map((log) => {
     const last = starts.filter((s) => s <= log.date).pop();
     const cycleDay = last ? daysBetween(last, log.date) + 1 : null;
-    const macros = byDate.get(log.date);
     return {
       log,
       date: log.date,
       cycleDay,
       phase: cycleDay ? phaseForDay(cycleDay, cycleLength, profile.periodLength) : null,
       load: loadOf(log),
-      protein: macros?.protein ?? 0,
-      fibre: macros?.fibre ?? 0,
     };
   });
 }
@@ -293,51 +280,6 @@ const stressEffects: Analysis = (days) => {
   return out;
 };
 
-/** Protein and fibre against how the day and the next one went. */
-const nutritionEffects: Analysis = (days) => {
-  const out: Insight[] = [];
-  const fed = days.filter((d) => d.protein > 0);
-  if (fed.length < MIN_GROUP * 2) return out;
-
-  const energyDays = fed.filter((d) => d.log.energy != null);
-  const e = correlate(energyDays.map((d) => d.protein), energyDays.map((d) => d.log.energy!));
-  if (e && e.t > 2 && e.r >= MIN_R) {
-    out.push({
-      id: "protein_energy",
-      kind: "nutrition",
-      text: `Days you eat more protein are days you report more energy. The pull is steady enough to plan around.`,
-      n: e.n,
-      unit: "days",
-      rank: e.r * 0.95,
-      strong: e.n >= 50 && e.r >= 0.4,
-    });
-  }
-
-  const hi = fed.filter((d) => d.fibre >= 25);
-  const lo = fed.filter((d) => d.fibre < 15);
-  const g = rateGap(
-    hi.filter((d) => (d.log.symptoms.bloating ?? 0) > 0).length,
-    hi.length,
-    lo.filter((d) => (d.log.symptoms.bloating ?? 0) > 0).length,
-    lo.length,
-  );
-  if (g && Math.abs(g.z) > Z_CRIT && Math.abs(g.diff) >= MIN_RATE_GAP) {
-    out.push({
-      id: "fibre_bloating",
-      kind: "nutrition",
-      text:
-        g.diff < 0
-          ? `Bloating is less common on your higher-fibre days — ${pct(g.pA)} against ${pct(g.pB)} when fibre is low.`
-          : `Bloating is more common on your higher-fibre days — ${pct(g.pA)} against ${pct(g.pB)}. Worth raising fibre more gradually, or looking at which sources.`,
-      n: g.n,
-      unit: "days",
-      rank: Math.abs(g.diff) * 0.9,
-      strong: g.n >= 50 && Math.abs(g.diff) >= 0.25,
-    });
-  }
-  return out;
-};
-
 /** Moving versus resting, against energy. */
 const movementEffects: Analysis = (days) => {
   const withEnergy = days.filter((d) => d.log.energy != null && d.log.movement);
@@ -425,20 +367,32 @@ const ANALYSES: Analysis[] = [
   symptomByPhase,
   sleepEffects,
   stressEffects,
-  nutritionEffects,
   movementEffects,
 ];
 
-/** Roughly how many separate relationships get examined, for the summary line. */
-const RELATIONSHIPS = 2 + SYMPTOMS.length + 2 + 2 + 2 + 1;
+/**
+ * Roughly how many separate relationships get examined, for the summary line.
+ *
+ * Hand-maintained, and it has already drifted once: the two nutrition
+ * relationships stayed in this sum after the analysis was removed, so the app
+ * told people it had tested two things it no longer looks at. Each term is
+ * tagged with the analysis it belongs to — if you add or remove one in
+ * ANALYSES above, change its term here too.
+ */
+const RELATIONSHIPS =
+  2 + // cycleTrend, cycleSteadiness
+  SYMPTOMS.length + // symptomByPhase, one per symptom
+  2 + // sleepEffects
+  2 + // stressEffects
+  1; // movementEffects
 
-export function buildInsights(logs: DayLog[], meals: Meal[], profile: Profile, limit = 4): InsightReport {
+export function buildInsights(logs: DayLog[], profile: Profile, limit = 4): InsightReport {
   const days = logs.length;
   if (days < MIN_DAYS) {
     return { insights: [], checked: 0, days, tooEarly: true, needed: MIN_DAYS - days };
   }
 
-  const shaped = shape(logs, meals, profile);
+  const shaped = shape(logs, profile);
   const found = ANALYSES.flatMap((run) => {
     try {
       return run(shaped);

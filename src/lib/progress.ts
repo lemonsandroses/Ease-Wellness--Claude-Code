@@ -1,4 +1,4 @@
-import type { AppState, DayLog, Meal } from "@/types";
+import type { AppState, DayLog } from "@/types";
 import { ACHIEVEMENTS } from "@/data/content";
 import { addDays, daysBetween, today } from "./date";
 import { periodStarts } from "./cycle";
@@ -32,11 +32,6 @@ export function computeStreak(logs: DayLog[], now = today()): Streak {
   return { current, longest: Math.max(longest, current), dates };
 }
 
-function mealsHitProteinFor(meals: Meal[], date: string): boolean {
-  const total = meals.filter((m) => m.date === date).reduce((sum, m) => sum + m.protein, 0);
-  return total >= 60;
-}
-
 function consecutiveDays(dates: string[], n: number, test: (d: string) => boolean): boolean {
   if (dates.length < n) return false;
   const sorted = [...new Set(dates)].sort();
@@ -51,7 +46,7 @@ function consecutiveDays(dates: string[], n: number, test: (d: string) => boolea
 
 /** Ids the user currently qualifies for, regardless of when they were granted. */
 export function qualifyingAchievements(state: AppState): Set<string> {
-  const { logs, meals } = state;
+  const { logs } = state;
   const streak = computeStreak(logs);
   const logDates = logs.map((l) => l.date);
   const earned = new Set<string>();
@@ -62,9 +57,6 @@ export function qualifyingAchievements(state: AppState): Set<string> {
 
   if (logs.length >= 1) earned.add("first_log");
   if (periodStarts(logs).length >= 2) earned.add("first_cycle");
-  if (meals.length >= 25) earned.add("meals_25");
-  if (meals.length >= 100) earned.add("meals_100");
-  if (consecutiveDays(logDates, 7, (d) => mealsHitProteinFor(meals, d))) earned.add("protein_week");
   if (consecutiveDays(logDates, 7, (d) => !!logs.find((l) => l.date === d)?.movement)) earned.add("movement_week");
 
   if (logs.length >= 7) earned.add("consistent_7");

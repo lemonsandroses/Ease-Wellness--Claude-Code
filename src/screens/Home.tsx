@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, Plus, Settings } from "lucide-react";
+import { ArrowRight, CalendarDays, Settings } from "lucide-react";
 import { motion } from "motion/react";
 import CycleRing from "@/components/CycleRing";
 import AnimatedNumber from "@/components/AnimatedNumber";
-import MealThumb from "@/components/MealThumb";
 import LogSheet from "@/components/LogSheet";
-import MealSheet from "@/components/MealSheet";
-import { Button, Card, EmptyState, Eyebrow } from "@/components/ui";
+import { Button, Card, Eyebrow } from "@/components/ui";
 import { PHASE_CONTENT, PILLARS } from "@/data/content";
 import { computeCycleState } from "@/lib/cycle";
 import { lastNDays, shortDate, today, weekdayInitial } from "@/lib/date";
@@ -26,7 +24,6 @@ export default function Home({
 }) {
   const { state } = useStore();
   const [logOpen, setLogOpen] = useState(false);
-  const [mealOpen, setMealOpen] = useState(false);
 
   const cycle = useMemo(() => computeCycleState(state.profile, state.logs), [state.profile, state.logs]);
   /** What the day count is measured against: the average of logged
@@ -37,18 +34,6 @@ export default function Home({
   const days = lastNDays(7);
   const todayKey = today();
   const loggedToday = state.logs.some((l) => l.date === todayKey);
-
-  const todayMeals = state.meals.filter((m) => m.date === todayKey);
-  const macros = todayMeals.reduce(
-    (acc, m) => ({
-      calories: acc.calories + m.calories,
-      protein: acc.protein + m.protein,
-      carbs: acc.carbs + m.carbs,
-      fats: acc.fats + m.fats,
-      fibre: acc.fibre + m.fibre,
-    }),
-    { calories: 0, protein: 0, carbs: 0, fats: 0, fibre: 0 },
-  );
 
   const focusPillars = PILLARS.filter((p) =>
     state.profile.focus.length ? state.profile.focus.includes(p.id) : ["nutrition", "metabolism", "skin"].includes(p.id),
@@ -207,65 +192,6 @@ Select an earlier date
         </motion.div>
         ) : null}
 
-        <motion.div variants={fadeUp}>
-        <Card>
-          <div className="flex items-start justify-between">
-            <div>
-              <Eyebrow>Today's food</Eyebrow>
-              <h2 className="display mt-1.5 text-[25px] text-pearl">Log what you ate</h2>
-            </div>
-            <button
-              onClick={() => setMealOpen(true)}
-              className="btn-gloss flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold"
-            >
-              <Plus className="h-3.5 w-3.5" /> Meal
-            </button>
-          </div>
-
-          {todayMeals.length ? (
-            <>
-              <div className="mt-5 flex items-baseline justify-between">
-                <p className="numeral text-[34px] text-pearl">
-                  <AnimatedNumber value={Math.round(macros.calories)} />
-                  <span className="ml-1.5 font-sans text-[12px] font-medium text-ash">kcal today</span>
-                </p>
-                <p className="text-[11.5px] text-dusk">
-                  {todayMeals.length} meal{todayMeals.length === 1 ? "" : "s"}
-                </p>
-              </div>
-              <div className="mt-4 grid grid-cols-4 gap-2">
-                <Macro label="Protein" value={macros.protein} target={60} />
-                <Macro label="Fibre" value={macros.fibre} target={30} />
-                <Macro label="Carbs" value={macros.carbs} />
-                <Macro label="Fats" value={macros.fats} />
-              </div>
-              <ul className="mt-4 space-y-2 border-t border-veil pt-4">
-                {todayMeals.map((m) => (
-                  <li key={m.id} className="flex items-center gap-3">
-                    <MealThumb path={m.photoPath} mealId={m.id} alt={m.name} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] text-pearl">{m.name}</span>
-                      <span className="mt-0.5 block text-[11.5px] text-dusk">
-                        {m.calories ? `${Math.round(m.calories)} kcal · ` : ""}
-                        {m.protein}g protein
-                        {m.source === "ai" ? " · estimated" : ""}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <div className="mt-4">
-              <EmptyState
-                title="No meals logged today"
-                body="Add one meal. Ease then tracks protein and fibre against the targets that keep blood sugar steady."
-              />
-            </div>
-          )}
-        </Card>
-        </motion.div>
-
         <motion.section variants={fadeUp}>
           <Eyebrow>Work on these</Eyebrow>
           <div className="mt-3 space-y-2.5">
@@ -323,7 +249,6 @@ Select an earlier date
       </motion.div>
 
       <LogSheet open={logOpen} onClose={() => setLogOpen(false)} />
-      <MealSheet open={mealOpen} onClose={() => setMealOpen(false)} />
     </div>
   );
 }
@@ -334,28 +259,6 @@ function Line({ label, value }: { label: string; value: string }) {
     <div className="flex gap-3">
       <span className="eyebrow w-10 shrink-0 pt-0.5">{label}</span>
       <span className="text-[13.5px] leading-relaxed text-silk">{value}</span>
-    </div>
-  );
-}
-
-function Macro({ label, value, target }: { label: string; value: number; target?: number }) {
-  const pct = target ? Math.min(value / target, 1) : 0;
-  return (
-    <div>
-      <p className="numeral text-[22px] text-pearl">
-        <AnimatedNumber value={Math.round(value)} duration={600} />
-      </p>
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-dusk">{label}</p>
-      {target ? (
-        <div className="hud-track mt-1.5 h-1 overflow-hidden rounded-full">
-          <motion.div
-            className="hud-fill h-1 rounded-full"
-            initial={{ width: 0 }}
-            animate={{ width: `${pct * 100}%` }}
-            transition={{ duration: 0.7, ease: [0.22, 0.61, 0.36, 1], delay: 0.15 }}
-          />
-        </div>
-      ) : null}
     </div>
   );
 }

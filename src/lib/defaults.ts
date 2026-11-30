@@ -12,7 +12,6 @@ export const emptyProfile: Profile = {
 export const emptyState: AppState = {
   profile: emptyProfile,
   logs: [],
-  meals: [],
   events: [],
   achievements: {},
   session: null,

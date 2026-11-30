@@ -279,7 +279,6 @@ INVENTORY = [
      "energy_rhythm, sleep_tendency, movement_style", "Identifying + health"],
     ["day_logs", "bleeding, symptoms (JSON), energy, mood, sleep_hours, sleep_quality, stress, water, movement, "
      "free-text notes", "<b>Health</b>"],
-    ["meals", "name, slot, calories, protein, carbs, fats, fibre, note", "Health"],
     ["events", "title, date, times, location, notes, google_id", "Personal; may be imported from Google Calendar"],
     ["achievements", "achievement_id, earned_at", "Behavioural"],
     ["subscriptions", "plan, status, started_at, expires_at", "Commercial; written server-side only"],

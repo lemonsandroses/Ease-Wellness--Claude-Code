@@ -195,7 +195,7 @@ body {
   /* The stops are anchored to --safe-top, not to percentages of the scrim.
      With percentages the fade began a third of the way up the status bar: at
      the height of the clock the scrim was already ~55% transparent, so bright
-     content scrolling past — the gloss "+ Meal" button especially — showed
+     content scrolling past — a saturated gradient button especially — showed
      through beside the Dynamic Island and collided with the system glyphs.
      Now it is fully opaque for the whole of the safe area and only starts
      fading below it, which keeps the fade reading as depth rather than a bar

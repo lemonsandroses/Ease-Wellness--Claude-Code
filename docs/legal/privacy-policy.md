@@ -63,7 +63,6 @@ you choose to log:
 - Your typical cycle length, period length, and last period start date
 - Energy, mood, stress and sleep entries
 - Movement and exercise entries
-- Meals and their nutritional breakdown
 - Free-text notes you write on any day
 - Health focus areas and baseline symptoms chosen during onboarding
 

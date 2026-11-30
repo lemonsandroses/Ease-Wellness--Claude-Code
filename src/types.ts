@@ -35,30 +35,6 @@ export interface DayLog {
   loggedAt: string;
 }
 
-export interface Meal {
-  id: string;
-  date: string;
-  name: string;
-  slot: "breakfast" | "lunch" | "dinner" | "snack";
-  calories: number;
-  protein: number;
-  carbs: number;
-  fats: number;
-  fibre: number;
-  nutrients: string[];
-  note?: string;
-  /**
-   * Object path inside the `meal-photos` storage bucket, e.g.
-   * `<user-id>/meal_123.jpg`. Not a URL — the bucket is private, so a signed
-   * URL is minted on demand. Absent when the meal was logged without a photo,
-   * or when the upload failed and we kept the meal anyway.
-   */
-  photoPath?: string;
-  /** Where the macros came from. "ai" means a vision estimate the user accepted. */
-  source?: "manual" | "ai";
-  loggedAt: string;
-}
-
 /** Events and tasks share a table — a task is an event without a time that can be ticked off. */
 export interface CalendarItem {
   id: string;
@@ -124,7 +100,6 @@ export interface Achievement {
 export interface AppState {
   profile: Profile;
   logs: DayLog[];
-  meals: Meal[];
   events: CalendarItem[];
   achievements: Record<string, string>;
   session: { email: string; id: string } | null;

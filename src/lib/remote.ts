@@ -1,5 +1,5 @@
 import { supabase, supabaseAnonKey, supabaseUrl } from "./supabase";
-import type { AppState, CalendarItem, DayLog, Meal, Profile } from "@/types";
+import type { AppState, CalendarItem, DayLog, Profile } from "@/types";
 import { emptyProfile } from "./defaults";
 
 /** Rows come back snake_case from Postgres; the app speaks camelCase. */
@@ -74,45 +74,6 @@ function logToRow(l: DayLog, userId: string) {
   };
 }
 
-function rowToMeal(r: Record<string, unknown>): Meal {
-  return {
-    id: r.id as string,
-    date: r.date as string,
-    name: r.name as string,
-    slot: r.slot as Meal["slot"],
-    calories: Number(r.calories ?? 0),
-    protein: Number(r.protein ?? 0),
-    carbs: Number(r.carbs ?? 0),
-    fats: Number(r.fats ?? 0),
-    fibre: Number(r.fibre ?? 0),
-    nutrients: (r.nutrients as string[]) ?? [],
-    note: (r.note as string) ?? undefined,
-    photoPath: (r.photo_path as string) ?? undefined,
-    source: (r.source as Meal["source"]) ?? undefined,
-    loggedAt: (r.logged_at as string) ?? new Date().toISOString(),
-  };
-}
-
-function mealToRow(m: Meal, userId: string) {
-  return {
-    id: m.id,
-    user_id: userId,
-    date: m.date,
-    name: m.name,
-    slot: m.slot,
-    calories: Math.round(m.calories),
-    protein: m.protein,
-    carbs: m.carbs,
-    fats: m.fats,
-    fibre: m.fibre,
-    nutrients: m.nutrients,
-    note: m.note ?? null,
-    photo_path: m.photoPath ?? null,
-    source: m.source ?? null,
-    logged_at: m.loggedAt,
-  };
-}
-
 function rowToEvent(r: Record<string, unknown>): CalendarItem {
   return {
     id: r.id as string,
@@ -161,13 +122,12 @@ export async function deleteEvent(id: string, userId: string) {
 /** Everything belonging to the signed-in user. */
 export async function fetchAll(
   userId: string,
-): Promise<Pick<AppState, "profile" | "logs" | "meals" | "events" | "achievements">> {
+): Promise<Pick<AppState, "profile" | "logs" | "events" | "achievements">> {
   if (!supabase) throw new Error("Supabase not configured");
 
-  const [profileRes, logsRes, mealsRes, eventsRes, achRes, subRes] = await Promise.all([
+  const [profileRes, logsRes, eventsRes, achRes, subRes] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
     supabase.from("day_logs").select("*").eq("user_id", userId).order("date", { ascending: true }),
-    supabase.from("meals").select("*").eq("user_id", userId).order("date", { ascending: false }),
     supabase.from("events").select("*").eq("user_id", userId).order("date", { ascending: true }),
     supabase.from("achievements").select("*").eq("user_id", userId),
     supabase.from("subscriptions").select("*").eq("user_id", userId).maybeSingle(),
@@ -179,7 +139,6 @@ export async function fetchAll(
   if (profileRes.error) throw profileRes.error;
   for (const [name, res] of [
     ["day_logs", logsRes],
-    ["meals", mealsRes],
     ["events", eventsRes],
     ["achievements", achRes],
   ] as const) {
@@ -203,7 +162,6 @@ export async function fetchAll(
   return {
     profile,
     logs: ((logsRes.data ?? []) as Record<string, unknown>[]).map(rowToLog),
-    meals: ((mealsRes.data ?? []) as Record<string, unknown>[]).map(rowToMeal),
     events: ((eventsRes.data ?? []) as Record<string, unknown>[]).map(rowToEvent),
     achievements,
   };
@@ -218,56 +176,6 @@ export async function pushProfile(p: Profile, userId: string) {
 export async function pushLog(l: DayLog, userId: string) {
   if (!supabase) return;
   const { error } = await supabase.from("day_logs").upsert(logToRow(l, userId), { onConflict: "user_id,date" });
-  if (error) throw error;
-}
-
-/**
- * True once the server has told us it has never heard of the photo columns.
- *
- * `0003_meal_photos.sql` adds `photo_path` and `source`. Until that migration
- * runs, PostgREST rejects any write naming them — and the sync queue treats a
- * schema rejection as permanent and drops the write. That would mean every
- * meal logged on a new build saved locally and silently never reached the
- * server. Remembering the answer keeps it to one wasted round trip per app
- * run rather than one per meal.
- */
-let photoColumnsMissing = false;
-
-/** PostgREST's code for a column the schema cache does not know about. */
-function isUnknownColumn(err: unknown): boolean {
-  const e = err as { code?: string; message?: string } | null;
-  if (!e) return false;
-  if (e.code === "PGRST204") return true;
-  const msg = (e.message ?? "").toLowerCase();
-  return msg.includes("photo_path") || (msg.includes("source") && msg.includes("column"));
-}
-
-export async function pushMeal(m: Meal, userId: string) {
-  if (!supabase) return;
-
-  if (!photoColumnsMissing) {
-    const { error } = await supabase.from("meals").upsert(mealToRow(m, userId));
-    if (!error) return;
-    if (!isUnknownColumn(error)) throw error;
-    // The migration has not been applied on this project yet.
-    photoColumnsMissing = true;
-    console.warn(
-      "meals.photo_path / meals.source are missing — run supabase/migrations/0003_meal_photos.sql. " +
-        "Meals will sync without the photo until then.",
-    );
-  }
-
-  // Fallback: the same row minus the two columns the server does not have. The
-  // meal still reaches the database; only the photo reference is left behind,
-  // and it is still on the device if the migration lands later.
-  const { photo_path: _photoPath, source: _source, ...legacy } = mealToRow(m, userId);
-  const { error } = await supabase.from("meals").upsert(legacy);
-  if (error) throw error;
-}
-
-export async function deleteMeal(id: string, userId: string) {
-  if (!supabase) return;
-  const { error } = await supabase.from("meals").delete().eq("id", id).eq("user_id", userId);
   if (error) throw error;
 }
 

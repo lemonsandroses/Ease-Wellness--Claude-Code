@@ -121,8 +121,8 @@ export default function SettingsSheet({
           <div className="rounded-2xl border border-veil p-4">
             <p className="text-[13.5px] leading-relaxed text-pearl">
               {state.session
-                ? "This closes your account and permanently deletes every log, meal, event and setting — here and on our servers. It can't be undone."
-                : "Delete every log, meal and setting on this device? This can't be undone."}
+                ? "This closes your account and permanently deletes every log, event and setting — here and on our servers. It can't be undone."
+                : "Delete every log and setting on this device? This can't be undone."}
             </p>
 
             {deleteError ? (

@@ -199,9 +199,6 @@ export const ACHIEVEMENTS: Achievement[] = [
 
   { id: "first_log", title: "Day one", detail: "Logged for the first time", family: "accomplishment" },
   { id: "first_cycle", title: "Full circle", detail: "Logged a complete cycle start to start", family: "accomplishment" },
-  { id: "meals_25", title: "Fed and tracked", detail: "Logged twenty-five meals", family: "accomplishment" },
-  { id: "meals_100", title: "Nutrition fluent", detail: "Logged one hundred meals", family: "accomplishment" },
-  { id: "protein_week", title: "Protein week", detail: "Hit your protein target seven days running", family: "accomplishment" },
   { id: "movement_week", title: "Moved all week", detail: "Movement logged seven days running", family: "accomplishment" },
   { id: "first_pattern", title: "Pattern spotted", detail: "Unlocked your first correlation insight", family: "accomplishment" },
 
