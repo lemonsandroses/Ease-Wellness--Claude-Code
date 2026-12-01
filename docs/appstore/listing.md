@@ -170,9 +170,16 @@ and does not diagnose or treat any condition.
 
 ## Age rating
 
-Declared already. For a cycle tracker the relevant answer is **"Infrequent/Mild
-Medical/Treatment Information"** — Ease discusses menstruation, symptoms and
-general health guidance. Everything else is None.
+- **Medical or Treatment Information: Frequent**
+- **Health or Wellness Topics: Yes**
+- Everything else: None / No. Verified against the content — no profanity,
+  horror, dating, and no mention of alcohol, tobacco or drugs anywhere.
+
+This said "Infrequent" until it was checked against the app. Infrequent means
+users *rarely* encounter the content; Ease puts PCOS guidance in front of
+them every session — six pillars, 29 guidance items, and "what to do this
+week" on Home. Frequent raises the rating to 17+, which is right: onboarding
+already rejects under-18s and Clause 12 of the privacy policy requires it.
 
 ---
 
