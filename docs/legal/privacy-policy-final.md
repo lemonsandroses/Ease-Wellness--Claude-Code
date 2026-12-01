@@ -59,8 +59,11 @@ Services. It does not cover any Platform Provider or other third party you
 reach from the App; each processes data as an independent Data Fiduciary under
 its own policy.
 
-3.2 The Services are offered in India. If we offer them elsewhere, we will
-publish a policy for that territory first.
+3.2 The Services are offered worldwide. Your Personal Data is stored in
+India (Clause 8.1) wherever you are. If you are in the European Economic
+Area, the United Kingdom or Switzerland, Clause 17 sets out the additional
+rights and safeguards that apply to you and prevails over anything in this
+Privacy Policy that conflicts with it.
 
 ## 4. What we collect
 
@@ -292,3 +295,67 @@ Health Data, we will ask for fresh Consent rather than assume it.
 16.1 Privacy enquiries, requests and grievances: easehealthapp@gmail.com,
 addressed to Sara Sharma. Postal address: Ease Office, Third Floor, B-6/B,
 Vijay Nagar, Delhi.
+
+## 17. European Economic Area, United Kingdom and Switzerland
+
+17.1 This Clause applies if you are in the EEA, the UK or Switzerland, and
+prevails over any conflicting provision elsewhere in this Privacy Policy. In
+it, **"GDPR"** means Regulation (EU) 2016/679 and, for the UK, the UK GDPR
+and the Data Protection Act 2018.
+
+17.2 **Controller.** Charvaya Private Limited (Clause 1.1) is the controller
+of your Personal Data. Our contact point for data protection is
+easehealthapp@gmail.com.
+
+17.3 **Legal bases.** We rely on:
+
+- **Article 6(1)(a) — consent** for account data, calendar data and progress
+  data; and
+- **Article 9(2)(a) — explicit consent** for Health Data, which is special
+  category data. You give it by the clear affirmative action described in
+  Clause 6.1, having first been told what is collected and why.
+
+We do not rely on legitimate interests for any processing described here.
+
+17.4 **Withdrawing consent.** You may withdraw at any time under Clause 6.2.
+Withdrawal does not affect the lawfulness of processing before it. Because
+Ease cannot function without account data and Health Data, withdrawal closes
+your account and erases your Personal Data under Clause 10.
+
+17.5 **Your rights.** In addition to Clause 11 you have the right to request
+access to, rectification of, erasure of, or restriction of processing of
+your Personal Data; to object to processing; and to receive the Personal
+Data you gave us in a structured, commonly used, machine-readable format and
+have it transmitted to another controller (portability). Exercise any of
+these at easehealthapp@gmail.com. We respond within one month, extendable by
+two further months for complex requests, and will tell you if we extend.
+
+17.6 **Complaints.** You may lodge a complaint with the supervisory
+authority in your country of residence, place of work or the place of the
+alleged infringement. In the UK this is the Information Commissioner's
+Office. Exhausting Clause 14 first is not a precondition to this right.
+
+17.7 **International transfers.** Your Personal Data is stored in Mumbai,
+India (Clause 8.1). The European Commission has not adopted an adequacy
+decision for India, so transfers to it are not covered by Article 45. We
+make them on the basis of your **explicit consent to the transfer** under
+Article 49(1)(a), having informed you by this Clause of the possible risk:
+India's data protection regime differs from the GDPR, and the enforcement
+and redress mechanisms available to you there may be less extensive than
+those in the EEA or the UK. You may withdraw that consent at any time under
+Clause 17.4, which closes your account and erases your data.
+
+17.8 **Personal Data Breach.** In addition to Clause 13, we will notify the
+competent supervisory authority within 72 hours of becoming aware of a
+breach where Article 33 requires it, and will inform you without undue delay
+where the breach is likely to result in a high risk to your rights and
+freedoms.
+
+17.9 **Automated decision-making.** We do not carry out decision-making
+based solely on automated processing, including profiling, that produces
+legal effects concerning you or similarly significantly affects you. The
+pattern analysis described in Clause 4.4 runs on your device and produces
+observations for you to read, not decisions about you.
+
+17.10 **Retention.** We keep your Personal Data only while your account is
+open, and erase it on deletion or withdrawal as set out in Clause 10.
