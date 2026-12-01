@@ -9,6 +9,7 @@ import { PHASE_CONTENT, PILLARS } from "@/data/content";
 import { computeCycleState } from "@/lib/cycle";
 import { lastNDays, shortDate, today, weekdayInitial } from "@/lib/date";
 import { computeStreak } from "@/lib/progress";
+import { PATTERN_MIN_DAYS } from "@/lib/insights";
 import { useStore } from "@/lib/store";
 import type { Pillar } from "@/types";
 import { fadeUp, stagger } from "@/lib/motion";
@@ -231,11 +232,15 @@ Select an earlier date
             </div>
           </div>
           <div className="gilt-hair mt-4 h-px w-full" />
+          {/* Counted from the engine's own threshold. All three lines carried
+              a hard-coded 14 while nothing is tested before 21, so Home
+              announced that patterns were unlocked a week before the Patterns
+              tab would look at anything. */}
           <p className="mt-3 text-[13px] leading-relaxed text-ash">
             {streak.current === 0
-              ? "Log today to start a streak. Two weeks of data unlocks your first pattern."
-              : state.logs.length < 14
-                ? `Log ${14 - state.logs.length} more day${14 - state.logs.length === 1 ? "" : "s"} to unlock your first patterns.`
+              ? `Log today to start a streak. ${PATTERN_MIN_DAYS} days of data unlocks your first pattern.`
+              : state.logs.length < PATTERN_MIN_DAYS
+                ? `Log ${PATTERN_MIN_DAYS - state.logs.length} more day${PATTERN_MIN_DAYS - state.logs.length === 1 ? "" : "s"} to unlock your first patterns.`
                 : "You have enough data. Open the Patterns tab."}
           </p>
         </Card>

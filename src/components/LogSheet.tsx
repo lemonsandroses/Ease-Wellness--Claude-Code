@@ -229,6 +229,14 @@ function LogForm({ date, onClose }: { date: string; onClose: () => void }) {
           <Scale value={draft.stress} onPick={(v) => set("stress", v)} low="Calm" high="Maxed" />
         </section>
 
+        {/* The slider has to rest somewhere, and an untouched range input sits
+            at its value with the track filled behind it — which read as "7.5
+            hours, logged". It was not: `sleepHours` stays undefined until the
+            thumb moves, so anyone who glanced at 7.5, thought "about right"
+            and saved recorded no sleep at all. Every sleep insight and the
+            sleep line on Patterns then quietly skipped that day. The thumb
+            still starts at 7.5 because it must start somewhere; the readout
+            and the dimmed track now say plainly that nothing is logged yet. */}
         <section>
           <Eyebrow>Sleep last night</Eyebrow>
           <div className="mt-2 flex items-center gap-3">
@@ -239,10 +247,17 @@ function LogForm({ date, onClose }: { date: string; onClose: () => void }) {
               step={0.5}
               value={draft.sleepHours ?? 7.5}
               onChange={(e) => set("sleepHours", Number(e.target.value))}
-              className="h-1 flex-1 accent-[#FF2D87]"
+              className={`h-1 flex-1 accent-[#FF2D87] ${draft.sleepHours == null ? "opacity-40" : ""}`}
               aria-label="Hours of sleep"
+              aria-valuetext={draft.sleepHours == null ? "Not logged" : `${draft.sleepHours} hours`}
             />
-            <span className="numeral w-16 text-right text-[24px] text-pearl">{draft.sleepHours ?? 7.5}</span>
+            <span
+              className={`numeral w-16 text-right text-[24px] ${
+                draft.sleepHours == null ? "text-dusk" : "text-pearl"
+              }`}
+            >
+              {draft.sleepHours ?? "—"}
+            </span>
             <span className="text-[12px] text-ash">hrs</span>
           </div>
         </section>

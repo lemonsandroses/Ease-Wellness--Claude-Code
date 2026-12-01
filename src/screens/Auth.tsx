@@ -29,10 +29,12 @@ export default function Auth({
   onDone,
   linkExpired = false,
   onOpenPolicy,
+  onSkip,
 }: {
   onDone: () => void;
   linkExpired?: boolean;
   onOpenPolicy: () => void;
+  onSkip: () => void;
 }) {
   const { state } = useStore();
   const [mode, setMode] = useState<Mode>(state.profile.onboardedAt ? "signup" : "signin");
@@ -269,7 +271,20 @@ export default function Auth({
         </button>
       ) : null}
 
-      <p className="mt-6 text-center text-[13px] text-ash">
+      {/* An account syncs your logs to another phone. It is not needed to use
+          Ease, and requiring one for a tracker that runs entirely on the
+          device is the shape of thing Guideline 5.1.1(v) rejects. Hidden
+          during a password reset, where there is nothing to skip. */}
+      {mode !== "forgot" ? (
+        <button
+          onClick={onSkip}
+          className="mt-5 min-h-[44px] text-center text-[13.5px] font-semibold text-silk underline underline-offset-4 transition-colors hover:text-pearl"
+        >
+          Use Ease without an account
+        </button>
+      ) : null}
+
+      <p className="mt-2 text-center text-[13px] text-ash">
         {mode === "signup" ? "Already have an account?" : "No account yet?"}{" "}
         <button
           onClick={() => {

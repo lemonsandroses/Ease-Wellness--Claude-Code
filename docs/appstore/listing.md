@@ -33,8 +33,8 @@ Alternatives if you want a different emphasis:
 ## Promotional text (170 max — editable any time, no review)
 
 ```
-Log a minute a day. After two weeks Ease starts showing you what your symptoms
-actually track with — your cycle, your sleep, your stress. No guessing.
+Log a minute a day. After three weeks Ease starts testing your data for what
+your symptoms actually track with — your cycle, your sleep, your stress.
 ```
 *Change this freely between releases; it does not need App Review.*
 
@@ -58,7 +58,7 @@ you skip is a gap in the picture.
 
 PATTERNS, NOT GUESSES
 
-After about two weeks of logging, Ease looks for relationships across your own
+After about three weeks of logging, Ease looks for relationships across your own
 data: which symptoms cluster in which phase, how your sleep tracks with your
 energy, whether stress shows up before a flare. It tests every relationship
 statistically and only reports what holds up — and it tells you how many days

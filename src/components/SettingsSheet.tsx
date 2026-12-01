@@ -133,7 +133,9 @@ export default function SettingsSheet({
             onSignOut();
           }}
         >
-          Sign out
+          {/* Without an account there is nothing to sign out of — this is the
+              way in, not the way out. Both go to the same screen. */}
+          {state.session ? "Sign out" : "Create an account"}
         </Button>
 
         {confirmingReset ? (

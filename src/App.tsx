@@ -48,9 +48,44 @@ const SetPassword = lazy(() => import("@/screens/SetPassword"));
 // bundle — almost nobody opens it, and the people who do will wait a moment.
 const Privacy = lazy(() => import("@/screens/Privacy"));
 
+/**
+ * Set once someone chooses to use Ease without an account.
+ *
+ * It has to outlive the session. Holding it in React state alone would put
+ * the sign-in wall back in front of them on the next cold start, with a
+ * phone full of logs behind it.
+ */
+const GUEST_KEY = "ease.guest.v1";
+
+const readGuest = (): boolean => {
+  try {
+    return localStorage.getItem(GUEST_KEY) === "1";
+  } catch {
+    return false; // Private mode, or storage disabled. Fall back to the wall.
+  }
+};
+
+const writeGuest = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(GUEST_KEY, "1");
+    else localStorage.removeItem(GUEST_KEY);
+  } catch {
+    /* Not being able to remember the choice is survivable; crashing is not. */
+  }
+};
+
 export default function App() {
   const { state, ready } = useStore();
   const [splashDone, setSplashDone] = useState(false);
+  // Using Ease without an account. Everything works offline already — the
+  // store writes to the device and `enqueue` no-ops with no user id — so the
+  // only thing that ever required an account was this file's routing. Three
+  // places said otherwise: the Settings copy for the signed-out state (which
+  // no one could reach), the sign-up blurb, and the App Store review notes
+  // telling Apple the app is "fully usable without signing in". Requiring
+  // registration for a tracker that needs no server is also the shape of
+  // thing Guideline 5.1.1(v) rejects.
+  const [guest, setGuest] = useState(readGuest);
   // Set only when the user navigates somewhere the derived stage wouldn't send
   // them — signing out, or reaching sign-in from the onboarding screen.
   const [override, setOverride] = useState<Stage | null>(null);
@@ -109,8 +144,15 @@ export default function App() {
     );
   }
 
-  // Every feature is free. Nothing in the app is gated on payment.
-  const derived: Stage = state.session ? "app" : state.profile.onboardedAt ? "auth" : "onboarding";
+  // Every feature is free. Nothing in the app is gated on payment, and only
+  // syncing across devices is gated on an account.
+  const derived: Stage = state.session
+    ? "app"
+    : state.profile.onboardedAt
+      ? guest
+        ? "app"
+        : "auth"
+      : "onboarding";
   // Recovery wins over everything. The deep link establishes a session, so the
   // derived stage would otherwise be "app" — dropping someone into their data
   // with the old password still working and no prompt to change it.
@@ -166,7 +208,23 @@ export default function App() {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <Atmosphere />
-        <Auth onDone={clear} linkExpired={recoveryExpired} onOpenPolicy={() => setPolicyFrom("auth")} />
+        <Auth
+          onDone={() => {
+            // Signing in supersedes guest mode. The logs made on the device
+            // are not lost: hydrate reconciles them against the account and
+            // re-queues anything the server has never seen.
+            writeGuest(false);
+            setGuest(false);
+            clear();
+          }}
+          linkExpired={recoveryExpired}
+          onOpenPolicy={() => setPolicyFrom("auth")}
+          onSkip={() => {
+            writeGuest(true);
+            setGuest(true);
+            clear();
+          }}
+        />
         {policy}
       </Suspense>
     );
@@ -201,6 +259,10 @@ export default function App() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         onSignOut={() => {
+          // Also the route a guest takes to reach sign-up, so the flag has to
+          // come off or the wall is skipped straight back to the app.
+          writeGuest(false);
+          setGuest(false);
           setTab("home");
           setOverride("auth");
         }}

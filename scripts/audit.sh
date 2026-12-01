@@ -75,6 +75,18 @@ else
   fail "a hard-coded pattern threshold: $loose"
 fi
 
+# The number also has to hold in prose, which the check above cannot see. The
+# first version of it passed while Home still told people "two weeks of data
+# unlocks your first pattern" and the App Store description said the same —
+# both a week short of what the engine does.
+days=$(grep -oE "PATTERN_MIN_DAYS = [0-9]+" src/lib/insights.ts | grep -oE "[0-9]+")
+prose=$(grep -rn "two weeks of data\|two weeks Ease\|two weeks of logging" src/ docs/appstore/ 2>/dev/null || true)
+if [ -n "$days" ] && [ -z "$prose" ]; then
+  pass "no copy promising patterns before day $days"
+else
+  fail "copy promises patterns at two weeks, engine waits $days days: $prose"
+fi
+
 # The "relationships tested" figure is shown to the user as a count of what was
 # examined. It is hand-maintained, so it drifts whenever an analysis is added
 # or removed.
