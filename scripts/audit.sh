@@ -178,6 +178,44 @@ else
   pass "no secret keys in the client source"
 fi
 
+# And again on the built output, because the source is not the only way in: an
+# env var, a dependency or a stray import can put one there. Match a key with
+# a value after the prefix — the Supabase library contains the bare string
+# "sb_secret_" in its own key-type check, which is not a leak.
+# The anon / publishable key is *meant* to be here — it identifies the project
+# and RLS is what protects the data — so this cannot simply flag key-shaped
+# strings. It looks for a secret key with a value after the prefix, and for a
+# JWT whose decoded payload claims the service_role.
+if [ -d dist ]; then
+  leaked=$(python3 -I - <<'PY' 2>/dev/null || true
+import base64, json, pathlib, re
+bad = []
+for f in pathlib.Path("dist").rglob("*"):
+    if not f.is_file():
+        continue
+    try:
+        text = f.read_text(errors="ignore")
+    except Exception:
+        continue
+    if re.search(r"sb_secret_[A-Za-z0-9_-]{8,}", text):
+        bad.append(f"{f}: an sb_secret_ key")
+    for tok in re.findall(r"eyJ[A-Za-z0-9_-]{10,}\.([A-Za-z0-9_-]{20,})\.", text):
+        try:
+            claims = json.loads(base64.urlsafe_b64decode(tok + "=" * (-len(tok) % 4)))
+        except Exception:
+            continue
+        if claims.get("role") == "service_role":
+            bad.append(f"{f}: a service_role JWT")
+print(bad[0] if bad else "")
+PY
+)
+  if [ -z "$leaked" ]; then
+    pass "built bundle carries no secret key"
+  else
+    fail "a privileged key is in the built bundle — $leaked"
+  fi
+fi
+
 printf '\n'
 if [ "$FAIL" -eq 0 ]; then
   printf '\033[32mAll checks passed.\033[0m Safe to cut a build.\n'
