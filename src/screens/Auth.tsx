@@ -25,7 +25,15 @@ function friendly(message: string): string {
   return "That did not go through. Try again in a moment.";
 }
 
-export default function Auth({ onDone, linkExpired = false }: { onDone: () => void; linkExpired?: boolean }) {
+export default function Auth({
+  onDone,
+  linkExpired = false,
+  onOpenPolicy,
+}: {
+  onDone: () => void;
+  linkExpired?: boolean;
+  onOpenPolicy: () => void;
+}) {
   const { state } = useStore();
   const [mode, setMode] = useState<Mode>(state.profile.onboardedAt ? "signup" : "signin");
   const [email, setEmail] = useState("");
@@ -274,9 +282,22 @@ export default function Auth({ onDone, linkExpired = false }: { onDone: () => vo
         </button>
       </p>
 
+      {/* Clause 6.1 of the policy says account creation tells you what is
+          collected and links to the policy. That has to be true of the screen
+          where the account is actually created, not only of Settings
+          afterwards — and under the DPDP Act consent is only valid if the
+          notice came first. */}
       <p className="mt-auto pt-8 text-center text-[11.5px] leading-relaxed text-dusk">
-        Ease keeps your health data private. We never sell it, and we never share it with advertisers.
+        {mode === "signup"
+          ? "Creating an account stores your cycle logs, symptoms and settings in your own account in India. Only you can read them. Ease never sells your health data and never shares it with advertisers."
+          : "Ease keeps your health data private. We never sell it, and we never share it with advertisers."}
       </p>
+      <button
+        onClick={onOpenPolicy}
+        className="mx-auto mt-1 flex min-h-[44px] items-center text-[11.5px] font-semibold text-ash underline underline-offset-4 transition-colors hover:text-pearl"
+      >
+        {mode === "signup" ? "Read the privacy policy first" : "Privacy policy"}
+      </button>
     </div>
   );
 }

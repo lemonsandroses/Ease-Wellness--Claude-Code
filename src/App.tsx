@@ -44,6 +44,9 @@ function Atmosphere() {
 }
 
 const SetPassword = lazy(() => import("@/screens/SetPassword"));
+// Lazy, because a sixteen-clause legal document is dead weight in the startup
+// bundle — almost nobody opens it, and the people who do will wait a moment.
+const Privacy = lazy(() => import("@/screens/Privacy"));
 
 export default function App() {
   const { state, ready } = useStore();
@@ -74,6 +77,10 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("home");
   const [pillar, setPillar] = useState<Pillar>("nutrition");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // The policy is a layer over whatever is behind it, not a tab: it has to be
+  // reachable both from Settings inside the app and from the sign-in screen,
+  // where Clause 6.1 promises it before anyone consents to anything.
+  const [policyFrom, setPolicyFrom] = useState<"settings" | "auth" | null>(null);
 
   // Each screen is a fresh page, so it starts at the top. Document scroll is
   // shared across them: without this, signing up lands on Home still scrolled
@@ -110,6 +117,34 @@ export default function App() {
   const stage: Stage = recovering ? "recovery" : (override ?? derived);
   const clear = () => setOverride(null);
 
+  // Opaque and scrollable in its own right. It sits above the settings sheet
+  // (z-50) rather than inside it: the sheet's panel is animated with a
+  // transform, and a `fixed` child of a transformed element resolves against
+  // that element instead of the viewport.
+  const policy = (
+    <AnimatePresence>
+      {policyFrom ? (
+        <motion.div
+          className="fixed inset-0 z-[70] overflow-y-auto bg-void pt-[var(--safe-top)]"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, transition: { duration: 0.15 } }}
+        >
+          <Suspense fallback={<ScreenFallback />}>
+            <Privacy
+              onBack={() => {
+                // Back goes where it came from, so reading the policy mid-way
+                // through Settings doesn't throw away where you were.
+                if (policyFrom === "settings") setSettingsOpen(true);
+                setPolicyFrom(null);
+              }}
+            />
+          </Suspense>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+
   if (stage === "recovery") {
     return (
       <Suspense fallback={<ScreenFallback />}>
@@ -131,7 +166,8 @@ export default function App() {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <Atmosphere />
-        <Auth onDone={clear} linkExpired={recoveryExpired} />
+        <Auth onDone={clear} linkExpired={recoveryExpired} onOpenPolicy={() => setPolicyFrom("auth")} />
+        {policy}
       </Suspense>
     );
   }
@@ -168,7 +204,13 @@ export default function App() {
           setTab("home");
           setOverride("auth");
         }}
+        onOpenPolicy={() => {
+          setSettingsOpen(false);
+          setPolicyFrom("settings");
+        }}
       />
+
+      {policy}
     </div>
   );
 }

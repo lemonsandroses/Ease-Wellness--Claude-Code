@@ -1,0 +1,155 @@
+Please replace the content of the existing Privacy Policy page on my website.
+
+WHAT I NEED
+1. Open the page at https://easewellness.org/privacy-policy
+2. Remove the current privacy policy content from that page.
+3. In its place, add an "Embed code" / "Custom code" / "HTML" element and paste
+   the code at the bottom of this message into it, exactly as written.
+4. Keep the page's URL exactly as it is: /privacy-policy. Do not change the
+   slug, and do not create a second page — that exact address is referenced
+   from inside our mobile app and from our Apple App Store listing, and it
+   must keep working.
+5. Publish.
+
+IMPORTANT
+- Paste into an EMBED / CUSTOM HTML element, not a normal text block. A text
+  block escapes the HTML and the tags will show up on the page as visible code.
+- Do not reformat, prettify or minify the code, and do not change the quotes.
+- Please make the embed element tall enough for the whole document, or set it
+  to auto-height. This page is long.
+- Nothing else on the site should change.
+
+WHY
+The old text described features the app no longer has. This replacement
+describes the app as it actually works today.
+
+AFTER YOU PUBLISH
+Please confirm that https://easewellness.org/privacy-policy still loads, that
+the new text appears in full, and that it ends with a section headed
+"16. Contact".
+
+---------------------------------------------------------------------------
+THE CODE TO PASTE
+---------------------------------------------------------------------------
+
+<div style="max-width:760px;margin:0 auto;padding:8px 4px;line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+<style>
+  #ease-pp h1{font-size:28px;margin:28px 0 8px}
+  #ease-pp h2{font-size:19px;margin:30px 0 10px}
+  #ease-pp p{margin:0 0 12px}
+  #ease-pp li{margin:0 0 8px}
+  #ease-pp table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  #ease-pp td,#ease-pp th{border:1px solid rgba(128,128,128,.35);padding:8px 10px;text-align:left;vertical-align:top}
+  #ease-pp hr{border:0;border-top:1px solid rgba(128,128,128,.3);margin:24px 0}
+</style>
+<div id="ease-pp">
+<h1>Privacy Policy</h1>
+<p><strong>Effective date:</strong> 01 December 2026 · <strong>Last updated:</strong> 01 December 2026</p>
+<p>Applies to the Ease mobile application for iOS and Android and the website at easewellness.org.</p>
+<p><strong>In short.</strong> Ease keeps your cycle and health logs in your own account, stored in India. Other users cannot see them, and our personnel do not access them except in the limited cases in Clause 7.3. We do not sell your Personal Data and we do not use it for advertising. One service provider — Supabase — stores it for us. You can withdraw your consent and delete your account at any time from within the App. Ease is free: there are no purchases and no payment data.</p>
+<hr>
+<h2>1. Who we are</h2>
+<p>1.1 This Privacy Policy is issued by <strong>Charvaya Private Limited</strong>, incorporated under the Companies Act, 2013, registered office at Ease Office, Third Floor, B-6/B, Vijay Nagar, Delhi, corporate identity number U62011DC2026PTC476771 (the "Company", "we", "us", "our").</p>
+<p>1.2 For the purposes of the DPDP Act, the Company is the Data Fiduciary for the Personal Data described here, and you are the Data Principal.</p>
+<p>1.3 This Privacy Policy forms part of the Ease Terms of Use and is the notice required under section 5 of the DPDP Act.</p>
+<h2>2. Definitions</h2>
+<p>2.1 In this Privacy Policy:</p>
+<ul>
+<li><strong>"App"</strong> means the Ease mobile application for iOS and Android, including updates.</li>
+<li><strong>"Applicable Law"</strong> means the laws in force in India that apply to the Company, the App or the Services, including the DPDP Act and the Information Technology Act, 2000.</li>
+<li><strong>"Board"</strong> means the Data Protection Board of India.</li>
+<li><strong>"DPDP Act"</strong> means the Digital Personal Data Protection Act, 2023 and the rules made under it, as amended.</li>
+<li><strong>"Data Fiduciary"</strong>, <strong>"Data Principal"</strong>, <strong>"Data Processor"</strong>, <strong>"Personal Data"</strong> and <strong>"Personal Data Breach"</strong> have the meanings given in the DPDP Act.</li>
+<li><strong>"Health Data"</strong> means Personal Data about your menstrual cycle, symptoms, physical or mental wellbeing, sleep or lifestyle, including the data in Clause 4.2.2. The DPDP Act creates no separate category for health data; we apply the additional safeguards in Clause 7 to it regardless.</li>
+<li><strong>"Platform Provider"</strong> means Apple Inc. or Google LLC as operator of the app store you obtained the App from, or as provider of a sign-in service you use.</li>
+<li><strong>"Services"</strong> means the App, easewellness.org, and related features and support.</li>
+</ul>
+<p>2.2 "Including" is illustrative and does not limit what precedes it. A reference to a statute includes rules made under it, as amended.</p>
+<h2>3. Scope</h2>
+<p>3.1 This Privacy Policy covers Personal Data the Company processes through the Services. It does not cover any Platform Provider or other third party you reach from the App; each processes data as an independent Data Fiduciary under its own policy.</p>
+<p>3.2 The Services are offered in India. If we offer them elsewhere, we will publish a policy for that territory first.</p>
+<h2>4. What we collect</h2>
+<p>4.1 We collect only what you give us or what is generated as you use the Services. The App contains <strong>no advertising SDK, no analytics SDK and no tracking pixel</strong>. It does not collect your location, contacts, photos, microphone or camera. It does not read from or write to Apple Health or Google Fit.</p>
+<p>4.2 We process these categories:</p>
+<p><strong>4.2.1 Account data</strong> — your email address; your name, if you give one; your date of birth, which is required to confirm you are 18 or over (Clause 12); and a randomly generated account identifier. If you sign in with Apple, we receive only the identity token Apple issues, containing your email address (or Apple's private relay address, if you hide yours) and your name where provided. <strong>We never receive your Apple password.</strong></p>
+<p><strong>4.2.2 Health Data</strong> — bleeding days and flow level; symptoms and their severity; energy, mood, stress, sleep duration, sleep quality and water entries; movement and exercise entries; free-text notes you write on a day; your typical cycle length, period length and last period start date; and the focus areas and baseline symptoms you choose during onboarding. We may also store optional onboarding answers about your energy rhythm, sleep tendency and preferred movement.</p>
+<p><strong>4.2.3 Calendar data</strong> — events and tasks <strong>you create inside Ease</strong>: title, date, times, location, notes and whether a task is done. Ease does not import from, read or write to Google Calendar, Apple Calendar or any external calendar.</p>
+<p><strong>4.2.4 Progress data</strong> — which badges you have earned and the date each was earned.</p>
+<p><strong>4.2.5 Support data</strong> — the content of correspondence you send us and our replies.</p>
+<p>4.3 <strong>Ease is free.</strong> There are no in-app purchases or subscriptions. We do not collect, receive or store payment card details or any other payment instrument, and no payment processor receives your data.</p>
+<p>4.4 <strong>On-device analysis.</strong> The App looks for patterns in what you log — for example whether short nights coincide with heavier symptoms. <strong>This analysis runs entirely on your device.</strong> Results are shown to you; they are not transmitted to us, stored on our servers, or used to build a profile of you.</p>
+<h2>5. Why we process it</h2>
+<table>
+<tr><th>Category</th><th>Purpose</th><th>Basis</th></tr>
+<tr><td>Account data</td><td>Creating and securing your account; signing in on another device; confirming you are 18 or over; contacting you about the Services</td><td>Consent</td></tr>
+<tr><td>Health Data</td><td>Showing where you are in your cycle; displaying your history; enabling on-device pattern analysis; tailoring the general guidance shown to you</td><td>Consent</td></tr>
+<tr><td>Calendar data</td><td>Displaying the events and tasks you create alongside your cycle phases</td><td>Consent</td></tr>
+<tr><td>Progress data</td><td>Showing your streak and badges</td><td>Consent</td></tr>
+<tr><td>Support data</td><td>Answering your queries, requests and grievances</td><td>Consent; compliance with Applicable Law</td></tr>
+</table>
+<p>5.2 We may process Personal Data without Consent where section 7 of the DPDP Act permits it for a legitimate use, including to comply with a law or a lawful order.</p>
+<p>5.3 We do not profile you for advertising, make automated decisions producing legal or similarly significant effects, or use your Personal Data to train machine-learning models.</p>
+<h2>6. Consent and withdrawal</h2>
+<p>6.1 <strong>How Consent is given.</strong> When you create an account, the App tells you what is collected and why, and links to this Privacy Policy. You consent by a clear affirmative action. This is separate from accepting the Terms.</p>
+<p>6.2 <strong>Withdrawing Consent.</strong> Under section 6(4) of the DPDP Act you may withdraw Consent at any time, as easily as you gave it. Ease cannot function without account data and Health Data, so withdrawing Consent closes your account and erases your Personal Data under Clause 10.</p>
+<p>To withdraw: open <strong>Settings → Delete my account</strong> in the App. You may also write to easehealthapp@gmail.com and we will do it for you.</p>
+<p>6.3 Withdrawal does not affect processing carried out before it. Afterwards we stop processing the relevant Personal Data, and require our Data Processor to stop, within a reasonable time, except where Applicable Law requires retention.</p>
+<h2>7. Safeguards for Health Data</h2>
+<p>7.1 We do not use Health Data for advertising or marketing, and we do not allow anyone else to.</p>
+<p>7.2 We do not disclose Health Data to any insurer, employer, data broker or advertiser.</p>
+<p>7.3 Access within the Company is limited to authorised personnel bound by confidentiality obligations. We do not access your Health Data except: (a) to resolve a support issue you raised and gave permission for; (b) where Applicable Law or a lawful order requires it; or (c) to the extent strictly necessary to investigate or remedy a security incident.</p>
+<p>7.4 <strong>Other users cannot access your Health Data.</strong> This is enforced by row-level security inside the database itself, not only by application code — every row is readable and writable only by the account that owns it.</p>
+<p>7.5 We collect and keep only the Health Data the App needs to provide the Services.</p>
+<h2>8. Storage, security, processors and transfers</h2>
+<p>8.1 <strong>Storage.</strong> Your account data, Health Data, calendar data and progress data are stored in a managed PostgreSQL database operated for us by <strong>Supabase, hosted in Mumbai, India (AWS ap-south-1)</strong>. A copy is also stored on your device so the App works offline.</p>
+<p>8.2 <strong>Security.</strong> We maintain reasonable safeguards against a Personal Data Breach, including row-level security on every table, encryption in transit using TLS, encryption at rest, and restriction of privileged server-side operations.</p>
+<p>8.3 <strong>Recipients.</strong> We share Personal Data only with:</p>
+<table>
+<tr><th>Recipient</th><th>Data received</th><th>Role</th><th>Location</th></tr>
+<tr><td>Supabase</td><td>All categories in Clause 4.2 except support data</td><td>Data Processor — database and authentication hosting</td><td>India (Mumbai)</td></tr>
+<tr><td>Apple</td><td>The identity token, only if you use Sign in with Apple</td><td>Independent Data Fiduciary under its own policy</td><td>Outside India</td></tr>
+</table>
+<p>8.4 <strong>Transfers outside India.</strong> Your Health Data is stored in India. If you use Sign in with Apple, Apple processes your sign-in outside India under its own policy. Section 16 of the DPDP Act permits such transfers except to a country the Central Government has restricted by notification; we will not transfer Personal Data to any restricted country.</p>
+<p>8.5 We engage Data Processors only under a contract requiring them to process Personal Data on our instructions and maintain appropriate safeguards.</p>
+<h2>9. Disclosure</h2>
+<p>9.1 <strong>We do not sell your Personal Data.</strong></p>
+<p>9.2 We may disclose Personal Data where Applicable Law, a court or a competent authority requires it. Where we lawfully can, we will tell you first.</p>
+<p>9.3 On a merger, acquisition or transfer of business, Personal Data may pass to the successor, who will be bound by this Privacy Policy. We will notify you before your Personal Data becomes subject to a different policy.</p>
+<h2>10. Retention and erasure</h2>
+<p>10.1 We keep your Personal Data while your account is open, so your history stays available to you.</p>
+<p>10.2 When you delete your account or withdraw Consent under Clause 6.2:</p>
+<ul>
+<li>your account data, Health Data, calendar data and progress data are permanently erased from our production database without delay, together with your authentication record;</li>
+<li>the copy on your device is erased at the same time, and in any event when you uninstall the App;</li>
+<li>support correspondence is kept for up to 12 months from the last correspondence, then deleted;</li>
+<li>deleted data may persist in our hosting provider's encrypted backups for a limited period set by that provider's backup schedule, after which it is overwritten. We do not restore or use backup data except for disaster recovery.</li>
+</ul>
+<p>10.3 We may retain limited records — for example grievance records and processing logs — where and for as long as Applicable Law requires.</p>
+<h2>11. Your rights and duties</h2>
+<p>11.1 Subject to the DPDP Act you have the right to:</p>
+<ul>
+<li>obtain a summary of the Personal Data we process, the processing we carry out, and the identities of those it has been shared with (section 11);</li>
+<li>have your Personal Data corrected, completed, updated or erased (section 12). Most of it can be edited directly in the App; erasure is at <strong>Settings → Delete my account</strong>;</li>
+<li>withdraw your Consent (Clause 6);</li>
+<li>have grievances redressed (Clause 14, section 13); and</li>
+<li>nominate another individual to exercise your rights if you die or become incapacitated (section 14), by writing to easehealthapp@gmail.com.</li>
+</ul>
+<p>11.2 Exercise any right in the App or by writing to easehealthapp@gmail.com. We respond within 30 days, or sooner where Applicable Law requires. We may verify your identity first.</p>
+<p>11.3 Under section 15 of the DPDP Act you must comply with Applicable Law when exercising your rights — in particular you must not impersonate another person, suppress material information, or register a false or frivolous grievance.</p>
+<h2>12. Children</h2>
+<p>12.1 The Services are for individuals aged 18 or over. Under the DPDP Act a person under 18 is a child, and processing a child's Personal Data requires verifiable parental consent (section 9). We do not offer the Services to children.</p>
+<p>12.2 Date of birth is required during onboarding. If it shows you are under 18, no account is created. If you believe someone under 18 holds an account, contact us under Clause 16 and we will delete it.</p>
+<p>12.3 We do not track, behaviourally monitor or serve targeted advertising to any user, of any age.</p>
+<h2>13. Personal Data Breach</h2>
+<p>13.1 If a Personal Data Breach occurs we will notify the Board and each affected Data Principal in the form, manner and time the DPDP Act prescribes, and take prompt steps to contain and remedy it.</p>
+<h2>14. Grievance redressal</h2>
+<p>14.1 <strong>Grievance Officer</strong> — Name: Sara Sharma · Designation: Lead Engineer · Email: easehealthapp@gmail.com · Postal address: Ease Office, Third Floor, B-6/B, Vijay Nagar, Delhi.</p>
+<p>14.2 We acknowledge a grievance within 48 hours and resolve it within 30 days of receipt.</p>
+<p>14.3 If you are not satisfied you may complain to the Board. Under section 13(3) of the DPDP Act you must first exhaust the process in this Clause 14. Nothing here affects your rights under the Consumer Protection Act, 2019.</p>
+<h2>15. Changes</h2>
+<p>15.1 We may update this Privacy Policy. For a material change we will update the "last updated" date and notify you in the App before it takes effect. If a change introduces a new purpose, or a materially different way of processing Health Data, we will ask for fresh Consent rather than assume it.</p>
+<h2>16. Contact</h2>
+<p>16.1 Privacy enquiries, requests and grievances: easehealthapp@gmail.com, addressed to Sara Sharma. Postal address: Ease Office, Third Floor, B-6/B, Vijay Nagar, Delhi.</p>
+</div>
+</div>

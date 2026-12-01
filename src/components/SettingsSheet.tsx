@@ -8,10 +8,12 @@ export default function SettingsSheet({
   open,
   onClose,
   onSignOut,
+  onOpenPolicy,
 }: {
   open: boolean;
   onClose: () => void;
   onSignOut: () => void;
+  onOpenPolicy: () => void;
 }) {
   const { state, status, saveProfile, signOut, eraseEverything } = useStore();
   const { profile } = state;
@@ -106,17 +108,18 @@ export default function SettingsSheet({
               be in the App Store Connect metadata *and* reachable inside the
               app. Settings described the policy in prose but never linked to
               it, which is a rejection on its own for a health app. */}
-          {/* Only the privacy policy, because only it is published. A Terms
-              link pointing at a 404 inside the app would be worse than no link
-              at all — add it back once easewellness.org/terms is live. */}
-          <a
-            href="https://easewellness.org/privacy-policy"
-            target="_blank"
-            rel="noreferrer"
+          {/* The full text now ships in the binary, so this opens a screen
+              rather than a browser. A policy you can only read online is
+              unreadable offline and breaks whenever the site moves; the
+              published copy is still linked from the bottom of that screen.
+              Only the privacy policy, because only it is published — a Terms
+              link pointing at a 404 would be worse than no link at all. */}
+          <button
+            onClick={onOpenPolicy}
             className="mt-4 inline-flex min-h-[44px] items-center text-[13px] font-semibold text-plasma-bright underline underline-offset-4"
           >
             Privacy policy
-          </a>
+          </button>
         </section>
       </div>
 
