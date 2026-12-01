@@ -151,11 +151,13 @@ First release.
 Ease is free. There are no in-app purchases, no subscriptions and no paywall;
 every feature is available to every account.
 
-An account is optional. The app is fully usable without signing in — data is
-kept on the device. Signing in syncs it across devices.
+No account is required. To review the app without creating one:
 
-To review the full experience without creating an account, open the app and
-complete the short onboarding; all tabs are reachable immediately.
+  1. Complete the short onboarding (name, date of birth, cycle details).
+  2. On the sign-in screen that follows, tap "Use Ease without an account".
+
+Every screen and feature is then reachable, with data kept on the device.
+Signing in only adds syncing across devices.
 
 Sign in with Apple is offered. There is no other third-party sign-in.
 
