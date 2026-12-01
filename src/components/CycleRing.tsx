@@ -50,10 +50,15 @@ export default function CycleRing({
 }) {
   const reduced = useReducedMotion();
   const ovulation = Math.round(cycleLength - 14);
+  // Day d occupies the arc from (d-1)/length to d/length, so a band that ends
+  // at d/length includes day d. phaseForDay calls day `ovulation - 1`
+  // ovulatory, but the follicular band used to run to (ovulation - 1)/length
+  // and so painted that day follicular — the ovulatory window was drawn a day
+  // late, on the one band where a day either way is the point of looking.
   const segments: { phase: Phase; from: number; to: number }[] = [
     { phase: "menstrual", from: 0, to: periodLength / cycleLength },
-    { phase: "follicular", from: periodLength / cycleLength, to: (ovulation - 1) / cycleLength },
-    { phase: "ovulatory", from: (ovulation - 1) / cycleLength, to: (ovulation + 1) / cycleLength },
+    { phase: "follicular", from: periodLength / cycleLength, to: (ovulation - 2) / cycleLength },
+    { phase: "ovulatory", from: (ovulation - 2) / cycleLength, to: (ovulation + 1) / cycleLength },
     { phase: "luteal", from: (ovulation + 1) / cycleLength, to: 0.999 },
   ];
 

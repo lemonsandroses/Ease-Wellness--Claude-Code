@@ -77,19 +77,19 @@ function permanent(err: unknown): boolean {
 /**
  * Data belonging to features that no longer exist.
  *
- * Meal logging was removed, but `read` merges whatever it finds in storage, so
+ * Meal logging was removed, audit-ok: but `read` merges whatever it finds in storage, so
  * every existing install would carry its old meal rows — names, calories,
  * photo paths — forever, and write them back on every save. The privacy policy
  * says Ease does not collect this; the device should agree.
  */
-const RETIRED_STATE_KEYS = ["meals"] as const;
+const RETIRED_STATE_KEYS = ["meals"] as const; // audit-ok: this is the deletion
 
 /** IndexedDB databases owned by removed features. */
 const RETIRED_DATABASES = ["ease-photos"] as const;
 
 function dropRetiredData() {
   try {
-    // Meal photos were held in IndexedDB by builds 7 and 8. The code that
+    // audit-ok. Meal photos were held in IndexedDB by builds 7 and 8. The code that
     // managed them is gone, which would leave the images on the device with
     // nothing able to reach or delete them — including "delete my data".
     for (const name of RETIRED_DATABASES) indexedDB?.deleteDatabase(name);

@@ -406,7 +406,108 @@ test("two hundred days of logging unlock the consistency badges", () => {
     logs,
   });
 
-  for (const id of ["first_log", "consistent_7", "consistent_30", "consistent_90", "first_pattern"]) {
+  for (const id of ["first_log", "consistent_7", "consistent_30", "consistent_90"]) {
     assert.ok(earned.has(id), `${id} should be earned after two hundred days`);
   }
+
+  // first_pattern is deliberately absent: these two hundred days are identical
+  // to one another, so there is no correlation in them to have found. It is
+  // covered by its own test below, in both directions.
+  assert.ok(!earned.has("first_pattern"), "no pattern exists in featureless data");
+});
+
+// ------------------------------------------------- accuracy regressions ----
+//
+// Each of these failed before the fix it describes. They are the difference
+// between a Patterns tab that reports what happened and one that reports an
+// artefact of how the data was labelled.
+
+test("a cycle that has run long is not labelled luteal to the end of time", () => {
+  // PCOS case, and the one this app exists for: three ordinary cycles, then
+  // four months of logging with no bleed at all.
+  //
+  // phaseForDay has no upper bound — everything after ovulation is luteal —
+  // so those four unanchored months were all filed as luteal. The symptom
+  // below appears on exactly half the days of the three real cycles and every
+  // day of the tail, which is a statement about the tail, not about any
+  // hormonal phase. Labelled the old way it came out as "a hormonal rhythm".
+  const days = lastNDays(184);
+  const CYCLE = 28;
+  const settled = CYCLE * 3; // three complete cycles, then the tail
+
+  const logs: DayLog[] = days.map((date, i) => {
+    const inTail = i >= settled;
+    const bleeding = !inTail && i % CYCLE < 4 ? "medium" : "none";
+    // Alternating inside the cycles, constant through the tail.
+    const acne = inTail || i % 2 === 0;
+    return log(date, { bleeding, symptoms: acne ? { acne: 2 } : {} });
+  });
+
+  const report = buildInsights(logs, profile({ cycleLength: CYCLE }), 6);
+  const phaseFindings = report.insights.filter((i) => i.id.startsWith("phase_"));
+  assert.deepEqual(
+    phaseFindings.map((i) => i.id),
+    [],
+    "days past the end of an unfinished cycle have no known phase and must " +
+      "sit out the comparison rather than being counted as luteal",
+  );
+});
+
+test("phases are placed by each cycle's real length, not the average", () => {
+  // Two cycles: a short one and a long one. Day 20 of the 24-day cycle is
+  // luteal; day 20 of the 40-day cycle is still follicular. Averaging the two
+  // to 32 would call both the same thing.
+  assert.equal(phaseForDay(20, 24, 5), "luteal");
+  assert.equal(phaseForDay(20, 40, 5), "follicular");
+});
+
+test("the pattern promise is one number everywhere", async () => {
+  const { PATTERN_MIN_DAYS } = await import("@/lib/insights");
+  // One short of the threshold the engine enforces.
+  const justUnder = lastNDays(PATTERN_MIN_DAYS - 1).map((d) => log(d, { energy: 3 }));
+  const report = buildInsights(justUnder, profile());
+  assert.equal(report.tooEarly, true, "below the shared threshold nothing is tested");
+  assert.equal(report.needed, 1, "and the count of days still needed must be exact");
+});
+
+test("the first-pattern badge is only earned when a pattern was actually found", () => {
+  // Two hundred days of identical, featureless logs. There is no correlation
+  // in this data, so there is nothing to have unlocked.
+  const flat = lastNDays(200).map((d) => log(d));
+  const earnedOnFlat = qualifyingAchievements({ ...emptyState, logs: flat });
+  assert.ok(
+    !earnedOnFlat.has("first_pattern"),
+    'the badge reads "unlocked your first correlation insight" — it must not ' +
+      "appear when no correlation exists",
+  );
+
+  // The same two hundred days with a real signal in them do earn it.
+  const signal = lastNDays(200).map((date, i) => {
+    const short = i % 3 === 0;
+    return log(date, {
+      sleepHours: short ? 5 : 8,
+      energy: short ? 2 : 4,
+      symptoms: short ? { cramps: 2, fatigue: 2 } : {},
+      bleeding: i % 28 < 4 ? "medium" : "none",
+    });
+  });
+  const earnedOnSignal = qualifyingAchievements({ ...emptyState, logs: signal });
+  assert.ok(earnedOnSignal.has("first_pattern"), "a real correlation does earn it");
+});
+
+test("a day with every field filled and no symptoms is a complete picture", () => {
+  // The badge is "logged every section in a single day". It used to also
+  // demand at least one symptom, so feeling well disqualified you.
+  const well = [log("2026-03-01", { energy: 4, mood: "Steady", sleepHours: 8, stress: 2 })];
+  assert.ok(
+    qualifyingAchievements({ ...emptyState, logs: well }).has("full_day"),
+    "a good day, fully logged, still fills every section",
+  );
+
+  // `day` carries no scales at all, unlike `log`, which fills them in.
+  const partial = [day("2026-03-01", { energy: 4, mood: "Steady" })];
+  assert.ok(
+    !qualifyingAchievements({ ...emptyState, logs: partial }).has("full_day"),
+    "but a half-filled day does not",
+  );
 });

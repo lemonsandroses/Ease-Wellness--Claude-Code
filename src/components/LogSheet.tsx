@@ -7,14 +7,21 @@ import { Button, Chip, Eyebrow, Sheet } from "@/components/ui";
 import { pop } from "@/lib/motion";
 import { MOODS, SYMPTOMS } from "@/data/content";
 import { computeStreak } from "@/lib/progress";
+import { PATTERN_MIN_DAYS } from "@/lib/insights";
 import { useStore } from "@/lib/store";
 import { shortDate, today } from "@/lib/date";
 import type { BleedLevel, DayLog, SymptomId } from "@/types";
 
-/** Logs needed before Patterns has enough to draw a trend. Matches the
- *  `first_pattern` achievement in lib/progress, so the promise made here and
- *  the badge granted there can't drift apart. */
-const PATTERN_THRESHOLD = 14;
+/**
+ * Logs needed before the pattern engine will test anything.
+ *
+ * This was a local 14 that matched the `first_pattern` badge but not the
+ * engine, which tests nothing before 21. At fourteen days this screen said
+ * "your patterns are ready", the Patterns tab said "7 more logged days", and
+ * the badge claimed a correlation had been found. Imported now, so the
+ * promise made here is the one the engine actually keeps.
+ */
+const PATTERN_THRESHOLD = PATTERN_MIN_DAYS;
 
 const BLEED: { id: BleedLevel; label: string }[] = [
   { id: "none", label: "None" },
@@ -74,7 +81,28 @@ function LogForm({ date, onClose }: { date: string; onClose: () => void }) {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
+  // An untouched draft is `bleeding: "none"` and nothing else. Saving it
+  // created a day that counts towards the streak, towards the 21 days the
+  // pattern engine waits for, and towards "across your N logged days" — while
+  // containing no data at all. Blocking the save is better than discarding it
+  // silently: the button says why, and nothing the user typed is thrown away.
+  const hasContent =
+    draft.bleeding !== "none" ||
+    Object.keys(draft.symptoms).length > 0 ||
+    draft.energy != null ||
+    draft.mood != null ||
+    draft.sleepHours != null ||
+    draft.sleepQuality != null ||
+    draft.stress != null ||
+    draft.water != null ||
+    draft.movement != null ||
+    !!draft.notes?.trim();
+  // Editing a day that already exists stays allowed, even down to empty:
+  // correcting yesterday to "nothing happened" is a real thing to want.
+  const canSave = hasContent || !!existing;
+
   const save = () => {
+    if (!canSave) return;
     saveLog({ ...draft, loggedAt: new Date().toISOString() });
     // Long enough to read a streak number and a line of text, and to let the
     // confetti land. The old 850ms was tuned for a bare checkmark.
@@ -242,8 +270,8 @@ function LogForm({ date, onClose }: { date: string; onClose: () => void }) {
         </section>
       </div>
 
-      <Button full onClick={save} className="mt-7">
-        {isToday ? "Save today" : `Save ${shortDate(date)}`}
+      <Button full onClick={save} disabled={!canSave} className="mt-7">
+        {canSave ? (isToday ? "Save today" : `Save ${shortDate(date)}`) : "Mark something to save"}
       </Button>
     </>
   );

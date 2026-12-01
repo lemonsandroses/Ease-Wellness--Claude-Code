@@ -48,11 +48,14 @@ export default function Patterns() {
   const earned = useMemo(() => qualifyingAchievements(state), [state]);
   const cycle = useMemo(() => computeCycleState(state.profile, state.logs), [state.profile, state.logs]);
 
-  const window = lastNDays(Math.min(range, 365));
-  const logsInRange = useMemo(
-    () => state.logs.filter((l) => window.includes(l.date)),
-    [state.logs, window],
-  );
+  // `window` was rebuilt on every render, so it was a new array identity every
+  // time and the memo below never held — it refiltered every log on each
+  // render, with an O(n) `includes` per log. A Set, and both memoized.
+  const window = useMemo(() => lastNDays(Math.min(range, 365)), [range]);
+  const logsInRange = useMemo(() => {
+    const inRange = new Set(window);
+    return state.logs.filter((l) => inRange.has(l.date));
+  }, [state.logs, window]);
 
   const milestones = ACHIEVEMENTS.filter((a) => a.threshold);
   const next = nextMilestone(streak.longest);
@@ -197,9 +200,9 @@ export default function Patterns() {
           <CycleCard cycleCount={cycle.cycleCount} observed={cycle.observedLength} variance={cycle.variance} logs={state.logs} />
 
           <SymptomFrequency logs={logsInRange} />
-          <SymptomTrend logs={logsInRange} ids={["acne", "hairfall", "inflammation"]} title="Skin and hair" />
-          <SymptomTrend logs={logsInRange} ids={["cramps", "bloating", "headache"]} title="Pain and bloating" />
-          <EnergySleep logs={logsInRange} />
+          <SymptomTrend logs={logsInRange} days={window} ids={["acne", "hairfall", "inflammation"]} title="Skin and hair" />
+          <SymptomTrend logs={logsInRange} days={window} ids={["cramps", "bloating", "headache"]} title="Pain and bloating" />
+          <EnergySleep logs={logsInRange} days={window} />
           <MoodSpread logs={logsInRange} />
           <MovementCard logs={logsInRange} />
           {/* Device-derived, so it sits after the things you logged yourself. Renders
@@ -357,17 +360,32 @@ function SymptomFrequency({ logs }: { logs: DayLog[] }) {
   );
 }
 
-function SymptomTrend({ logs, ids, title }: { logs: DayLog[]; ids: SymptomId[]; title: string }) {
-  const data = logs
-    .slice()
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((l) => {
-      const row: Record<string, string | number> = { label: shortDate(l.date) };
-      ids.forEach((id) => (row[id] = l.symptoms[id] ?? 0));
-      return row;
-    });
+function SymptomTrend({
+  logs,
+  days,
+  ids,
+  title,
+}: {
+  logs: DayLog[];
+  days: string[];
+  ids: SymptomId[];
+  title: string;
+}) {
+  // One row per calendar day, not per logged day. Plotting only days that have
+  // entries turns the x-axis into an index rather than a time axis: log the
+  // 1st, the 3rd and the 20th and the chart draws three evenly spaced points,
+  // so a seventeen-day gap reads as one step and the line across it looks like
+  // a trend. Unlogged days are null, which leaves a visible break instead of
+  // asserting a zero nobody recorded.
+  const byDate = new Map(logs.map((l) => [l.date, l]));
+  const data = days.map((date) => {
+    const log = byDate.get(date);
+    const row: Record<string, string | number | null> = { label: shortDate(date) };
+    ids.forEach((id) => (row[id] = log ? (log.symptoms[id] ?? 0) : null));
+    return row;
+  });
 
-  const anyLogged = data.some((row) => ids.some((id) => (row[id] as number) > 0));
+  const anyLogged = data.some((row) => ids.some((id) => ((row[id] as number | null) ?? 0) > 0));
 
   return (
     <Card>
@@ -415,13 +433,19 @@ function SymptomTrend({ logs, ids, title }: { logs: DayLog[]; ids: SymptomId[]; 
   );
 }
 
-function EnergySleep({ logs }: { logs: DayLog[] }) {
-  const data = logs
-    .slice()
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((l) => ({ label: shortDate(l.date), energy: l.energy ?? null, sleep: l.sleepHours ?? null, stress: l.stress ?? null }));
+function EnergySleep({ logs, days }: { logs: DayLog[]; days: string[] }) {
+  const byDate = new Map(logs.map((l) => [l.date, l]));
+  const data = days.map((date) => {
+    const l = byDate.get(date);
+    return {
+      label: shortDate(date),
+      energy: l?.energy ?? null,
+      sleep: l?.sleepHours ?? null,
+      stress: l?.stress ?? null,
+    };
+  });
 
-  const has = data.some((d) => d.energy || d.sleep);
+  const has = data.some((d) => d.energy != null || d.sleep != null);
 
   return (
     <Card>
@@ -439,15 +463,25 @@ function EnergySleep({ logs }: { logs: DayLog[] }) {
               </span>
             ))}
           </div>
+          {/* Sleep gets its own axis on the right. Energy and stress are 1-5
+              and sleep is 3-11 hours; sharing one axis stretched it to fit the
+              hours, which squashed both five-point scales into the bottom
+              third of the frame and drew them as near-flat lines. The whole
+              claim of this card is that you can see them move together, which
+              you could not. Domains are fixed to the scales the log sheet
+              actually offers, so the shape of a week is comparable with the
+              shape of a month instead of being rescaled by whatever the
+              range happened to contain. */}
           <ChartFrame>
-            <LineChart data={data} margin={{ top: 8, right: 6, left: -26, bottom: 0 }}>
+            <LineChart data={data} margin={{ top: 8, right: -20, left: -26, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke="#241A3C" />
               <XAxis dataKey="label" {...axis} minTickGap={24} />
-              <YAxis {...axis} />
+              <YAxis yAxisId="scale" domain={[1, 5]} ticks={[1, 3, 5]} {...axis} />
+              <YAxis yAxisId="hours" orientation="right" domain={[3, 11]} ticks={[3, 7, 11]} {...axis} />
               <Tooltip {...tooltipStyle} cursor={{ stroke: "#38294F" }} />
-              <Line type="monotone" dataKey="energy" name="Energy" stroke={SERIES[0]} strokeWidth={2} dot={false} connectNulls />
-              <Line type="monotone" dataKey="sleep" name="Sleep (hrs)" stroke={SERIES[1]} strokeWidth={2} dot={false} connectNulls />
-              <Line type="monotone" dataKey="stress" name="Stress" stroke={SERIES[2]} strokeWidth={2} dot={false} connectNulls />
+              <Line yAxisId="scale" type="monotone" dataKey="energy" name="Energy" stroke={SERIES[0]} strokeWidth={2} dot={false} connectNulls />
+              <Line yAxisId="hours" type="monotone" dataKey="sleep" name="Sleep (hrs)" stroke={SERIES[1]} strokeWidth={2} dot={false} connectNulls />
+              <Line yAxisId="scale" type="monotone" dataKey="stress" name="Stress" stroke={SERIES[2]} strokeWidth={2} dot={false} connectNulls />
             </LineChart>
           </ChartFrame>
         </>

@@ -51,8 +51,17 @@ export interface InsightReport {
   needed: number;
 }
 
-/** Below this nothing is tested — any "pattern" would be noise. */
-const MIN_DAYS = 21;
+/**
+ * Below this nothing is tested — any "pattern" would be noise.
+ *
+ * Exported because three places used to carry their own number: the log sheet
+ * promised "your patterns are ready" at 14 days, the badge claimed a
+ * correlation had been found at 14, and this file did not test anything until
+ * 21. Someone who logged a fortnight was congratulated, tapped through, and
+ * was told to come back in a week. One constant, one promise.
+ */
+export const PATTERN_MIN_DAYS = 21;
+const MIN_DAYS = PATTERN_MIN_DAYS;
 /** Minimum observations on each side of a comparison. */
 const MIN_GROUP = 8;
 /** Two-sided 95%, for a single planned comparison. */
@@ -136,22 +145,58 @@ interface Day {
 
 const loadOf = (l: DayLog) => Object.values(l.symptoms).reduce((s, v) => s + (v ?? 0), 0);
 
+/**
+ * Attach a cycle day and phase to each log.
+ *
+ * Two things here are easy to get wrong, and both were:
+ *
+ * **Use each cycle's real length, not the average.** A day sitting inside a
+ * completed cycle has a known length — the gap to the next period start. Using
+ * the mean instead puts the ovulatory window in the wrong place on every cycle
+ * that is not average, which for this app's users is most of them.
+ *
+ * **Refuse to name a phase once a cycle has run past its end.** `phaseForDay`
+ * has no upper bound: feed it day 200 and it answers "luteal", because
+ * everything after ovulation is luteal. For a PCOS user whose last recorded
+ * bleed was four months ago, that labelled a hundred-odd days luteal and left
+ * a handful follicular — and then `symptomByPhase` dutifully reported the
+ * difference as "a hormonal rhythm". It was an artefact of the labelling.
+ * Past the end of an unfinished cycle the honest answer is that we do not
+ * know, so the phase is null and those days sit out the phase comparisons.
+ */
 function shape(logs: DayLog[], profile: Profile): Day[] {
   const sorted = [...logs].sort((a, b) => a.date.localeCompare(b.date));
   const starts = periodStarts(sorted);
 
   const lengths: number[] = [];
   for (let i = 1; i < starts.length; i++) lengths.push(daysBetween(starts[i - 1], starts[i]));
-  const cycleLength = lengths.length ? Math.round(mean(lengths)) : profile.cycleLength;
+  const typical = lengths.length ? Math.round(mean(lengths)) : profile.cycleLength;
 
   return sorted.map((log) => {
-    const last = starts.filter((s) => s <= log.date).pop();
-    const cycleDay = last ? daysBetween(last, log.date) + 1 : null;
+    // Hand-rolled rather than `findLastIndex`, which wants an ES2023 lib and
+    // a WKWebView new enough to carry it. `starts` is sorted ascending.
+    let index = -1;
+    for (let i = starts.length - 1; i >= 0; i--) {
+      if (starts[i] <= log.date) {
+        index = i;
+        break;
+      }
+    }
+    if (index === -1) return { log, date: log.date, cycleDay: null, phase: null, load: loadOf(log) };
+
+    const start = starts[index];
+    const next = starts[index + 1];
+    const cycleDay = daysBetween(start, log.date) + 1;
+    // A finished cycle knows its own length. The last one does not, so it
+    // borrows the typical length — and stops claiming a phase past it.
+    const length = next ? daysBetween(start, next) : typical;
+    const placeable = next ? cycleDay <= length : cycleDay <= typical;
+
     return {
       log,
       date: log.date,
       cycleDay,
-      phase: cycleDay ? phaseForDay(cycleDay, cycleLength, profile.periodLength) : null,
+      phase: placeable ? phaseForDay(cycleDay, length, profile.periodLength) : null,
       load: loadOf(log),
     };
   });
