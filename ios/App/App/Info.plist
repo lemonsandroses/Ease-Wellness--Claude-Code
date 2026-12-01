@@ -39,12 +39,6 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>Ease uses the camera so you can photograph a meal when you log it.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Ease can save a meal photo you take back to your photo library.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Ease lets you attach a photo from your library to a meal you log.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

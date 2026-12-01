@@ -143,6 +143,19 @@ for gone in MealSheet mealPhoto mealAi estimate-meal photoStore RevenueCat; do
   fi
 done
 
+# Info.plist is user-facing too — a reviewer reads these strings, and iOS
+# shows them in a permission prompt. Build 13 shipped camera and photo-library
+# descriptions that still named the deleted meal feature, while Clause 4.1 of
+# the privacy policy and the App Store description both say the app does not
+# collect photos or use the camera. Declaring a permission the app never
+# exercises is also a rejection risk on its own.
+declared=$(grep -o "NS[A-Za-z]*UsageDescription" ios/App/App/Info.plist 2>/dev/null | sort -u | tr '\n' ' ')
+if [ -z "$declared" ]; then
+  pass "Info.plist declares no device permissions"
+else
+  fail "Info.plist declares permissions the policy says are unused: $declared"
+fi
+
 # The user-facing copy must not advertise meal logging either, which is harder
 # to grep for than a symbol. These are the phrases the removed UI used.
 copy=$(removed "log a meal\|meal log\|+ Meal\|photograph your meal" | cut -d: -f1 | sort -u | tr '\n' ' ')
