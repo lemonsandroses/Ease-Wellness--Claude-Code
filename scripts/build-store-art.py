@@ -130,11 +130,13 @@ def search_result() -> pathlib.Path:
     title = font("PlayfairDisplay%5Bwght%5D.ttf", 190)
     sub = font("Jost%5Bwght%5D.ttf", 72)
 
+    # Same line as the header, deliberately. No price or "no ads" claim:
+    # store art outlives the pricing it describes, and a subscription would
+    # make it false without anyone remembering to change the picture.
     d.text((sx, sy + 40), "Ease", font=title, fill=PEARL)
     hairline(d, sx, sy + 290, 380)
-    d.text((sx, sy + 370), "Cycle and symptom patterns,", font=sub, fill=ASH)
-    d.text((sx, sy + 470), "for irregular cycles and PCOS.", font=sub, fill=ASH)
-    d.text((sx, sy + 640), "Free. No ads, no tracking.", font=sub, fill=GILT)
+    d.text((sx, sy + 390), "Cycle and symptom tracking", font=sub, fill=ASH)
+    d.text((sx, sy + 490), "built for PCOS.", font=sub, fill=ASH)
 
     for i, (name, top, hgt) in enumerate(
         [("01-home.png", 640, 1500), ("03-patterns.png", 790, 1260)]
