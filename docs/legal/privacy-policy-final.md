@@ -1,6 +1,6 @@
 EASE — PRIVACY POLICY
 
-Effective date: [13 April 2026] · Last updated: [2 December 2026]
+Effective date: 13 April 2026 · Last updated: 2 December 2026
 
 Applies to the Ease mobile application for iOS and Android and the website at easewellness.org
 
@@ -10,7 +10,7 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 ## 1. Who We Are
 
-1.1 This Privacy Policy is issued by Charvaya Private Limited, a company incorporated under the Companies Act, 2013, having its registered office at Org letters, banarasidas estate, New Delhi and corporate identity number [U62011DC2026PTC476771] (the "Company", "we", "us" or "our"). The Company owns and operates the App and the Services.
+1.1 This Privacy Policy is issued by Charvaya Private Limited, a company incorporated under the Companies Act, 2013, having its registered office at Org letters, banarasidas estate, New Delhi and corporate identity number U62011DC2026PTC476771 (the "Company", "we", "us" or "our"). The Company owns and operates the App and the Services.
 
 1.2 For the purposes of the DPDP Act, the Company is the Data Fiduciary for the Personal Data described in this Privacy Policy, and you are the Data Principal.
 
@@ -64,7 +64,7 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 4.2.2 Health Data: bleeding days and flow; symptoms and their severity; typical cycle length, period length and last period start date; energy, mood, stress, sleep and water entries; movement and exercise entries; meals and their nutritional breakdown; free-text notes; and the focus areas and baseline symptoms you select during onboarding.
 
-4.2.3 Calendar data (optional): if, and only if, you connect Google Calendar, we have read-only access to your upcoming events. We store the title, date, times, location and notes of each event, together with its Google event identifier. We never write to, change or delete anything in your Google Calendar. Access is limited to the minimum permissions necessary to display the calendar feature you choose. Signing in with Google does not itself authorize Calendar access. Events may contain information about other people or sensitive matters; connect only calendars you are authorized to share. [Confirm if necessary]
+4.2.3 Calendar data (optional): if, and only if, you connect Google Calendar, we have read-only access to your upcoming events. We store the title, date, times, location and notes of each event, together with its Google event identifier. We never write to, change or delete anything in your Google Calendar. Access is limited to the minimum permissions necessary to display the calendar feature you choose. Signing in with Google does not itself authorize Calendar access. Events may contain information about other people or sensitive matters; connect only calendars you are authorized to share.
 
 4.2.4 Subscription data: your plan, subscription status, start date and expiry date. Payment is processed entirely by the Platform Provider, and we never receive your card or other payment instrument details.
 
@@ -72,11 +72,11 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 4.2.6 Technical, security and consent records: we may retain records needed to document your privacy choices, respond to requests and meet applicable security and recordkeeping obligations.
 
-4.3 On-device analysis. The App identifies patterns in what you log (for example, whether short nights coincide with heavier symptoms). This analysis runs on your device. The results are shown to you and are not transmitted to us or stored on our servers. They are not used for advertising profiles or decisions that produce legal or similarly significant effects. These results may reveal information about your health even if they are inferred rather than entered directly. [Confirm on-device-only processing and if inclusion of the last sentence]
+4.3 On-device analysis. The App identifies patterns in what you log (for example, whether short nights coincide with heavier symptoms). This analysis runs on your device. The results are shown to you and are not transmitted to us or stored on our servers. They are not used for advertising profiles or decisions that produce legal or similarly significant effects. These results may reveal information about your health even if they are inferred rather than entered directly.
 
-4.4 Website cookies and similar technologies. The App’s SDK statements do not establish what the website or its hosting providers collect. We will not introduce nonessential tracking without explaining it and obtaining Consent where required. You may control cookies through your browser; blocking essential storage may affect the relevant website function. [Confirm if applicable]
+4.4 Website cookies and similar technologies. The App’s SDK statements do not establish what the website or its hosting providers collect. We will not introduce nonessential tracking without explaining it and obtaining Consent where required. You may control cookies through your browser; blocking essential storage may affect the relevant website function.
 
-4.5 Your choices and third-party information. You may choose which optional health entries and integrations to use. A feature may not function or may provide less useful results without the information necessary for it, but declining an optional feature will not prevent access to unrelated functions. Do not enter another person’s Personal Data in notes or support communications unless you are lawfully authorized to do so. Where Calendar imports include third-party information, we limit its use to the selected feature. [Confirm if applicable]
+4.5 Your choices and third-party information. You may choose which optional health entries and integrations to use. A feature may not function or may provide less useful results without the information necessary for it, but declining an optional feature will not prevent access to unrelated functions. Do not enter another person’s Personal Data in notes or support communications unless you are lawfully authorized to do so. Where Calendar imports include third-party information, we limit its use to the selected feature.
 
 ## 5. Purposes of Processing
 
@@ -101,9 +101,9 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 6.2 Withdrawing Consent. You may withdraw your Consent at any time, with ease comparable to that with which you gave it, including through the following controls or the privacy contact in Clause 16:
 
-6.2.1 calendar data: by disconnecting Google Calendar in Settings. This withdraws your Consent to the processing of calendar data, ends our access, and [deletes previously imported events from our servers] You may also revoke authorization through your Google Account’s connected-app controls. Disconnecting does not delete the original events held by Google or close your Ease account. We cease further retrieval and revoke or disable the relevant tokens, and erase imported copies in accordance with Clause 10, subject to legally required retention. [Confirm inclusions following revocation.]; and
+6.2.1 calendar data: by disconnecting Google Calendar in Settings. This withdraws your Consent to the processing of calendar data, ends our access, and deletes previously imported events from our servers. You may also revoke authorization through your Google Account’s connected-app controls. Disconnecting does not delete the original events held by Google or close your Ease account. We cease further retrieval and revoke or disable the relevant tokens, and erase imported copies in accordance with Clause 10, subject to legally required retention; and
 
-6.2.2 all other Personal Data: by selecting [Settings → Privacy → Withdraw consent] in the App [CONFIRM: in-app control to be built], or by writing to the privacy contact in Clause 16. Withdrawing Consent to processing necessary for the core account and cycle-tracking service will result in closure of your account and erasure in accordance with Clause 10. Withdrawal relating only to an optional feature affects that feature, not unrelated functions. Deleting your account under clause 5.3 of the Terms also withdraws your Consent. You need not uninstall the App or cancel a paid subscription before requesting erasure.
+6.2.2 all other Personal Data: by selecting Settings → Delete my account in the App, or by writing to the privacy contact in Clause 16. Withdrawing Consent to processing necessary for the core account and cycle-tracking service will result in closure of your account and erasure in accordance with Clause 10. Withdrawal relating only to an optional feature affects that feature, not unrelated functions. Deleting your account under clause 5.3 of the Terms also withdraws your Consent. You need not uninstall the App or cancel a paid subscription before requesting erasure.
 
 6.3 Withdrawal does not affect the lawfulness of processing carried out before it. After withdrawal, we stop processing the relevant Personal Data, and cause our Data Processors to stop processing it, within a reasonable time, except where Applicable Law requires retention or expressly authorizes specific continued processing as described in Clauses 5.2, 9.4 and 10.3. Such data is restricted to the applicable lawful purpose, not reused for ordinary service features.
 
@@ -129,7 +129,7 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 8.1 Storage. Your account data, Health Data, calendar data and subscription data are stored in a managed PostgreSQL database operated for us by Supabase, hosted in Seoul, Republic of Korea  (AWS ap-northeast-2). A copy of your data is also stored on your device, so that the App works offline. Hosting in the Republic of Korea does not mean that all support, authentication, metadata, backups or sub-processor access occurs only in India; any such processing is described in Clause 8.3 and comply with Clause 8.4.
 
-8.2 Security. We maintain reasonable technical and organizational safeguards appropriate to the nature of the Personal Data and the risks of processing. These include row-level security on every database table, encryption in transit using TLS, encryption at rest, and restriction of server-side privileges to operations such as account deletion. We maintain a documented security program and require access controls, confidentiality, access logging and review, incident response, recovery arrangements and processor safeguards as required by Applicable Law. [Confirm if applicable] No system is completely secure; this does not limit our legal responsibilities.
+8.2 Security. We maintain reasonable technical and organizational safeguards appropriate to the nature of the Personal Data and the risks of processing. These include row-level security on every database table, encryption in transit using TLS, encryption at rest, and restriction of server-side privileges to operations such as account deletion. We apply access controls, confidentiality obligations, incident response and processor safeguards appropriate to the risks and as required by Applicable Law. No system is completely secure; this does not limit our legal responsibilities.
 
 8.3 Recipients. For routine service operations we share Personal Data only with the recipients described below, limited to the data necessary for their stated functions. Exceptional disclosures are addressed separately in Clause 9. Recipient
 
@@ -161,7 +161,7 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 ## 10. Retention and Erasure
 
-10.1 We retain Personal Data only for as long as needed for the specific purposes for which it was collected or as required by Applicable Law, whichever requires retention in the circumstances. Keeping an account open does not by itself justify keeping every category indefinitely. Your cycle history is retained while needed to provide the history feature you choose, subject to deletion requests and the legal-retention requirements below. We review inactive accounts and erase data when its purpose is no longer served. [Confirm  retention schedule and inactivity review trigger]
+10.1 We retain Personal Data only for as long as needed for the specific purposes for which it was collected or as required by Applicable Law, whichever requires retention in the circumstances. Keeping an account open does not by itself justify keeping every category indefinitely. Your cycle history is retained while needed to provide the history feature you choose, subject to deletion requests and the legal-retention requirements below. We erase your Personal Data when you delete your account or withdraw Consent, as set out below.
 
 10.2 Subject to Clause 10.3, when you delete your account (see clause 5.3 of the Terms) or withdraw Consent to the core processing under Clause 6.2.2, the following deletion arrangements apply:
 
@@ -179,7 +179,7 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 10.3 Mandatory retention. We retain only the data and records required by Applicable Law, restrict them to the legally required purposes and erase them when the obligation ends. Where applicable, CERT-In directions require ICT system logs to be kept securely in India for a rolling 180 days. As and when applicable, rule 6(1)(e) of the Digital Personal Data Protection Rules, 2025 requires the specified security logs and Personal Data to be retained for one year, unless another period is legally required. Separately, rule 8(3) requires retention of Personal Data, associated traffic data and other processing logs for at least one year from the processing date for the Seventh Schedule purposes, followed by erasure unless further retention is legally required. These requirements may delay complete erasure after account deletion or Consent withdrawal; they do not authorize continued advertising, personalization or model training.
 
-10.4 Deletion routes and subscriptions. You may initiate account deletion through [Settings → Delete my account] or contact us under Clause 16 if you cannot access the App.  Account deletion and uninstalling are separate from cancelling an auto-renewing Premium Subscription. Manage cancellation through the relevant Platform Provider; we do not require cancellation as a condition to accepting a deletion request. Deletion does not require the Platform Provider to erase records it lawfully holds independently.
+10.4 Deletion routes and subscriptions. You may initiate account deletion through Settings → Delete my account or contact us under Clause 16 if you cannot access the App.  Account deletion and uninstalling are separate from cancelling an auto-renewing Premium Subscription. Manage cancellation through the relevant Platform Provider; we do not require cancellation as a condition to accepting a deletion request. Deletion does not require the Platform Provider to erase records it lawfully holds independently.
 
 ## 11. Your Rights and Duties
 

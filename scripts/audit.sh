@@ -111,6 +111,12 @@ fi
 
 # The policy ships inside the binary, so it has to agree with the published
 # copy on the things a regulator would check first.
+if grep -q 'EFFECTIVE_DATE = "?"\|LAST_UPDATED = "?"' src/data/privacy.ts 2>/dev/null; then
+  fail "the policy dates did not parse — the app would show 'Effective ?'"
+else
+  pass "policy dates parsed from the document"
+fi
+
 for claim in U62011DC2026PTC476771 "ap-northeast-2" "no analytics software development kit"; do
   if grep -q "$claim" src/data/privacy.ts; then
     pass "in-app policy states: $claim"

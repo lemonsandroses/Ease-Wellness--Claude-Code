@@ -250,9 +250,15 @@ def main() -> int:
     docx = pathlib.Path(sys.argv[1])
     preamble, clauses = parse(extract(docx))
 
-    dates = re.findall(r"\[([^\]]+)\]", parts(preamble)[0])
-    effective = dates[0] if dates else "?"
-    updated = dates[1] if len(dates) > 1 else "?"
+    # "Effective date: 13 April 2026 · Last updated: 2 December 2026", with or
+    # without the draft's square brackets. Failing loudly beats emitting "?",
+    # which is what the bracket-only version did once the brackets came out.
+    header = parts(preamble)[0]
+    m = re.search(r"Effective date:\s*\[?([^·\[\]]+?)\]?\s*·\s*Last updated:\s*\[?([^\[\]]+?)\]?\s*$", header)
+    if not m:
+        print(f"  ERROR: cannot read dates from header: {header!r}")
+        return 1
+    effective, updated = m.group(1).strip(), m.group(2).strip()
 
     MD.write_text(to_markdown(preamble, clauses))
     TS.write_text(to_ts(preamble, clauses, effective, updated))
