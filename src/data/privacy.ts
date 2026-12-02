@@ -11,7 +11,7 @@
  * Two rules govern edits here:
  *
  *   1. Every factual claim must be true of the build that ships it. "No
- *      analytics SDK", "stored in Mumbai", "runs entirely on your device" are
+ *      analytics SDK", "stored in Seoul", "runs entirely on your device" are
  *      statements a regulator can check against the binary. When a feature
  *      lands or leaves, this file changes in the same commit.
  *   2. Nothing is promised that the app cannot do. Clause 6.1 says account
@@ -43,7 +43,8 @@ export const POLICY_URL = "https://easewellness.org/privacy-policy";
 export const CONTACT_EMAIL = "easehealthapp@gmail.com";
 
 export const SUMMARY =
-  "Ease keeps your cycle and health logs in your own account, stored in India. " +
+  "Ease keeps your cycle and health logs in your own account, stored in the " +
+  "Republic of Korea. " +
   "Other users cannot see them, and our personnel do not access them except in " +
   "the limited cases in Clause 7.3. We do not sell your data and we do not use " +
   "it for advertising. One service provider — Supabase — stores it for us. You " +
@@ -146,7 +147,8 @@ export const PRIVACY_POLICY: Clause[] = [
       {
         kind: "p",
         text:
-          "3.2 The Services are offered worldwide. Your Personal Data is stored in India " +
+          "3.2 The Services are offered worldwide. Your Personal Data is stored in the " +
+          "Republic of Korea " +
           "(Clause 8.1) wherever you are. If you are in the European Economic Area, the " +
           "United Kingdom or Switzerland, Clause 17 sets out the additional rights and " +
           "safeguards that apply to you and prevails over anything in this Privacy Policy " +
@@ -358,7 +360,7 @@ export const PRIVACY_POLICY: Clause[] = [
         text:
           "8.1 **Storage.** Your account data, Health Data, calendar data and progress data " +
           "are stored in a managed PostgreSQL database operated for us by **Supabase, " +
-          "hosted in Mumbai, India (AWS ap-south-1)**. A copy is also stored on your device " +
+          "hosted in Seoul, Republic of Korea (AWS ap-northeast-2)**. A copy is also stored on your device " +
           "so the App works offline.",
       },
       {
@@ -376,7 +378,7 @@ export const PRIVACY_POLICY: Clause[] = [
             term: "Supabase",
             body:
               "All categories in Clause 4.2 except support data. Role: Data Processor — " +
-              "database and authentication hosting. Location: India (Mumbai).",
+              "database and authentication hosting. Location: Republic of Korea (Seoul).",
           },
           {
             term: "Apple",
@@ -389,7 +391,8 @@ export const PRIVACY_POLICY: Clause[] = [
       {
         kind: "p",
         text:
-          "8.4 **Transfers outside India.** Your Health Data is stored in India. If you use " +
+          "8.4 **Transfers outside India.** Your Personal Data, including Health Data, is " +
+          "stored in the Republic of Korea and is therefore transferred outside India. If you use " +
           "Sign in with Apple, Apple processes your sign-in outside India under its own " +
           "policy. Section 16 of the DPDP Act permits such transfers except to a country " +
           "the Central Government has restricted by notification; we will not transfer " +
@@ -642,14 +645,14 @@ export const PRIVACY_POLICY: Clause[] = [
       {
         kind: "p",
         text:
-          "17.7 **International transfers.** Your Personal Data is stored in Mumbai, India " +
-          "(Clause 8.1). The European Commission has not adopted an adequacy decision for " +
-          "India, so transfers to it are not covered by Article 45. We make them on the basis " +
-          "of your **explicit consent to the transfer** under Article 49(1)(a), having " +
-          "informed you by this Clause of the possible risk: India's data protection regime " +
-          "differs from the GDPR, and the enforcement and redress mechanisms available to you " +
-          "there may be less extensive than those in the EEA or the UK. You may withdraw that " +
-          "consent at any time under Clause 17.4, which closes your account and erases your data.",
+          "17.7 **International transfers.** Your Personal Data is stored in Seoul, " +
+          "Republic of Korea (Clause 8.1). The European Commission adopted an adequacy " +
+          "decision for the Republic of Korea on 17 December 2021, and the United Kingdom " +
+          "has adopted equivalent adequacy regulations. Transfers there are therefore made " +
+          "under Article 45 and require no additional safeguard or derogation. Should that " +
+          "adequacy decision be amended, suspended or withdrawn, or should we move the data " +
+          "to a country without adequacy, we will put an Article 46 safeguard in place, or " +
+          "obtain your explicit consent under Article 49(1)(a), before the transfer continues.",
       },
       {
         kind: "p",

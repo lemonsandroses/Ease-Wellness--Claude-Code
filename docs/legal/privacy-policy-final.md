@@ -4,8 +4,8 @@ Applies to the Ease mobile application for iOS and Android and the website at
 easewellness.org.
 
 **In short.** Ease keeps your cycle and health logs in your own account, stored
-in India. Other users cannot see them, and our personnel do not access them
-except in the limited cases in Clause 7.3. We do not sell your Personal Data
+in the Republic of Korea. Other users cannot see them, and our personnel do
+not access them except in the limited cases in Clause 7.3. We do not sell your Personal Data
 and we do not use it for advertising. One service provider — Supabase — stores
 it for us. You can withdraw your consent and delete your account at any time
 from within the App. Ease is free: there are no purchases and no payment data.
@@ -171,7 +171,7 @@ Services.
 
 8.1 **Storage.** Your account data, Health Data, calendar data and progress
 data are stored in a managed PostgreSQL database operated for us by **Supabase,
-hosted in Mumbai, India (AWS ap-south-1)**. A copy is also stored on your
+hosted in Seoul, Republic of Korea (AWS ap-northeast-2)**. A copy is also stored on your
 device so the App works offline.
 
 8.2 **Security.** We maintain reasonable safeguards against a Personal Data
@@ -183,14 +183,16 @@ operations.
 
 | Recipient | Data received | Role | Location |
 |---|---|---|---|
-| Supabase | All categories in Clause 4.2 except support data | Data Processor — database and authentication hosting | India (Mumbai) |
+| Supabase | All categories in Clause 4.2 except support data | Data Processor — database and authentication hosting | Republic of Korea (Seoul) |
 | Apple | The identity token, only if you use Sign in with Apple | Independent Data Fiduciary under its own policy | Outside India |
 
-8.4 **Transfers outside India.** Your Health Data is stored in India. If you
-use Sign in with Apple, Apple processes your sign-in outside India under its
-own policy. Section 16 of the DPDP Act permits such transfers except to a
-country the Central Government has restricted by notification; we will not
-transfer Personal Data to any restricted country.
+8.4 **Transfers outside India.** Your Personal Data, including Health Data,
+is stored in the Republic of Korea and is therefore transferred outside
+India. If you use Sign in with Apple, Apple processes your sign-in outside
+India under its own policy. Section 16 of the DPDP Act permits transfers
+except to a country the Central Government has restricted by notification.
+The Republic of Korea is not restricted. We will not transfer Personal Data
+to any restricted country.
 
 8.5 We engage Data Processors only under a contract requiring them to process
 Personal Data on our instructions and maintain appropriate safeguards.
@@ -335,15 +337,15 @@ authority in your country of residence, place of work or the place of the
 alleged infringement. In the UK this is the Information Commissioner's
 Office. Exhausting Clause 14 first is not a precondition to this right.
 
-17.7 **International transfers.** Your Personal Data is stored in Mumbai,
-India (Clause 8.1). The European Commission has not adopted an adequacy
-decision for India, so transfers to it are not covered by Article 45. We
-make them on the basis of your **explicit consent to the transfer** under
-Article 49(1)(a), having informed you by this Clause of the possible risk:
-India's data protection regime differs from the GDPR, and the enforcement
-and redress mechanisms available to you there may be less extensive than
-those in the EEA or the UK. You may withdraw that consent at any time under
-Clause 17.4, which closes your account and erases your data.
+17.7 **International transfers.** Your Personal Data is stored in Seoul,
+Republic of Korea (Clause 8.1). The European Commission adopted an adequacy
+decision for the Republic of Korea on 17 December 2021, and the United
+Kingdom has adopted equivalent adequacy regulations. Transfers there are
+therefore made under Article 45 and require no additional safeguard or
+derogation. Should the adequacy decision be amended, suspended or
+withdrawn, or should we move the data to a country without adequacy, we
+will put an Article 46 safeguard in place, or obtain your explicit consent
+under Article 49(1)(a), before the transfer continues.
 
 17.8 **Personal Data Breach.** In addition to Clause 13, we will notify the
 competent supervisory authority within 72 hours of becoming aware of a
