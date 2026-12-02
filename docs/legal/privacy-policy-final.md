@@ -80,16 +80,16 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 ## 5. Purposes of Processing
 
-5.1 We process each category of Personal Data only for the purposes set out below: Category
+5.1 We process each category of Personal Data only for the purposes set out below:
 
-| Purpose | Basis |
-|---|---|
-| Account data | Creating and securing your account; letting you sign in on another device; confirming you are 18 or over; communicating with you about the Services |
-| Health Data | Showing where you are in your cycle; displaying your history; enabling on-device pattern analysis; tailoring the general guidance you see |
-| Calendar data | Displaying your events alongside your cycle phases |
-| Subscription data | Confirming your entitlement to the Premium Subscription |
-| Support data | Responding to your queries, requests and grievances |
-| Technical, security and consent records (Clause 4.2.6) | Securing the Services; detecting and investigating unauthorized access; recording Consent; handling rights requests and grievances; meeting mandatory recordkeeping duties |
+| Category | Purpose | Basis |
+|---|---|---|
+| Account data | Creating and securing your account; letting you sign in on another device; confirming you are 18 or over; communicating with you about the Services | Consent |
+| Health Data | Showing where you are in your cycle; displaying your history; enabling on-device pattern analysis; tailoring the general guidance you see | Consent |
+| Calendar data | Displaying your events alongside your cycle phases | Separate Consent, given when you connect Google Calendar |
+| Subscription data | Confirming your entitlement to the Premium Subscription | Consent;  or performing the Terms in relation to Clause 5.2, only where applicable |
+| Support data | Responding to your queries, requests and grievances | Consent; or compliance with Applicable Law only to the extent authorized, as stated further in Clause 5.2 |
+| Technical, security and consent records (Clause 4.2.6) | Securing the Services; detecting and investigating unauthorized access; recording Consent; handling rights requests and grievances; meeting mandatory recordkeeping duties | Consent where required; processing required or authorized by Applicable Law only as described in Clause 5.2 |
 
 5.2 We may process Personal Data without Consent only to the extent a specific provision of Applicable Law requires or authorizes that processing and its conditions are met. When the relevant DPDP provisions apply, this may include the particular legitimate uses in section 7, such as disclosures legally required to the State or compliance with a qualifying court order. We do not rely on a general commercial “legitimate interest” or performance of the Terms as an independent ground under the DPDP Act. Any legal-rights or incident-related processing must be necessary, proportionate to its lawful purpose and consistent with applicable safeguards.
 
@@ -131,15 +131,15 @@ Applies to the Ease mobile application for iOS and Android and the website at ea
 
 8.2 Security. We maintain reasonable technical and organizational safeguards appropriate to the nature of the Personal Data and the risks of processing. These include row-level security on every database table, encryption in transit using TLS, encryption at rest, and restriction of server-side privileges to operations such as account deletion. We apply access controls, confidentiality obligations, incident response and processor safeguards appropriate to the risks and as required by Applicable Law. No system is completely secure; this does not limit our legal responsibilities.
 
-8.3 Recipients. For routine service operations we share Personal Data only with the recipients described below, limited to the data necessary for their stated functions. Exceptional disclosures are addressed separately in Clause 9. Recipient
+8.3 Recipients. For routine service operations we share Personal Data only with the recipients described below, limited to the data necessary for their stated functions. Exceptional disclosures are addressed separately in Clause 9.
 
-| Data received | Role | Location |
-|---|---|---|
-| Supabase | Account data, Health Data, calendar data and subscription data described in Clauses 4.2.1–4.2.4; technical and consent records only to the extent actually hosted, following confirmation under Clause 4.2.6 | Data Processor: database and authentication hosting |
-| RevenueCat, Inc. | Account identifier; subscription status | Data Processor: subscription management |
-| Apple / Google (payment) | Payment details; purchase record | Independent Data Fiduciary under its own policy |
-| Apple / Google (sign-in) | Authentication requests and related technical data; the Platform Provider supplies an identity token to Ease. | Independent Data Fiduciary under its own policy |
-| Google Calendar | None; read-only access | Source of calendar data only |
+| Recipient | Data received | Role | Location |
+|---|---|---|---|
+| Supabase | Account data, Health Data, calendar data and subscription data described in Clauses 4.2.1–4.2.4; technical and consent records only to the extent actually hosted, following confirmation under Clause 4.2.6 | Data Processor: database and authentication hosting | Seoul, Republic of Korea |
+| RevenueCat, Inc. | Account identifier; subscription status | Data Processor: subscription management | United States of America |
+| Apple / Google (payment) | Payment details; purchase record | Independent Data Fiduciary under its own policy | Outside India |
+| Apple / Google (sign-in) | Authentication requests and related technical data; the Platform Provider supplies an identity token to Ease. | Independent Data Fiduciary under its own policy | Outside India |
+| Google Calendar | None; read-only access | Source of calendar data only | Not applicable |
 
 8.4 Transfers outside India. Some Personal Data is processed outside India, including by RevenueCat in the United States and by Platform Providers, as described in Clause 8.3. While rule 7 of the rules referred to in Clause 1.4 applies, transfers must ensure the same level of protection required by those rules and be necessary for performance of the lawful contract with you or made with your consent. As and when applicable, we also comply with section 16 of the DPDP Act, rule 15 of the Digital Personal Data Protection Rules, 2025, relevant Government notifications and orders, and any stricter transfer or localization requirement. Consent alone does not override a legal restriction. We do not transfer data in breach of those requirements. You may contact us under Clause 16 for information about the safeguards relevant to your data.
 

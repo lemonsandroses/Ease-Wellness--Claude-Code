@@ -65,7 +65,14 @@ def extract(docx: pathlib.Path) -> str:
     xml = re.sub(r"</w:tr>", "\x02", xml)
     xml = re.sub(r"</w:p>", "\n", xml)
     xml = re.sub(r"<w:tab[^>]*/>", "\t", xml)
-    return html.unescape(re.sub(r"<[^>]+>", "", xml))
+    text = html.unescape(re.sub(r"<[^>]+>", "", xml))
+    # A cell's text ends with a paragraph break before its \x01 marker, so the
+    # first cell of a table sat on a line with no marker at all and was read
+    # as prose. That dropped "Category" from the header, which left a
+    # two-column table and silently discarded the Basis column — the policy
+    # then labelled every purpose as its legal basis. Pull each cell onto
+    # its marker so a whole table is one line.
+    return text.replace("\n\x01", "\x01").replace("\n\x02", "\x02")
 
 
 def rows(blob: str) -> list[list[str]]:
@@ -90,6 +97,16 @@ def parse(text: str):
         table = rows("".join(pending_table))
         pending_table.clear()
         if len(table) >= 2:
+            # Every row should have as many cells as the header. A short row
+            # means a cell was parsed as prose, which is how the Basis column
+            # went missing once without anything failing.
+            width = len(table[0])
+            ragged = [i for i, r in enumerate(table) if len(r) != width]
+            if ragged:
+                raise SystemExit(
+                    f"ERROR: table has {width} columns but rows {ragged} differ — "
+                    "a cell was probably read as prose"
+                )
             target.append({"kind": "table", "rows": table})
 
     for raw in text.split("\n"):
@@ -157,6 +174,20 @@ def to_markdown(preamble, clauses) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def privacy_contact(clauses) -> str:
+    """The address Clause 16 gives for privacy enquiries."""
+    for n, _title, blocks in clauses:
+        if n != 16:
+            continue
+        for b in blocks:
+            if b["kind"] != "p":
+                continue
+            m = re.search(r"enquiries and requests:\s*([\w.+-]+@[\w.-]+?)\.?(?:\s|$)", b["text"])
+            if m:
+                return m.group(1)
+    raise SystemExit("ERROR: no privacy contact found in Clause 16")
+
+
 def to_ts(preamble, clauses, effective, updated) -> str:
     def blocks_src(blocks) -> str:
         parts = []
@@ -180,6 +211,8 @@ def to_ts(preamble, clauses, effective, updated) -> str:
                     % "\n".join(items)
                 )
         return "\n".join(parts)
+
+    contact = privacy_contact(clauses)
 
     body = []
     for n, title, blocks in clauses:
@@ -231,9 +264,13 @@ export const POLICY_URL = "https://easewellness.org/privacy-policy";
  */
 export const CONSENT_VERSION = LAST_UPDATED;
 
-/** One address for everything. Three addresses across two domains is how a
- *  grievance goes unanswered and a DPDP obligation gets missed. */
-export const CONTACT_EMAIL = "easehealthapp@gmail.com";
+/**
+ * The privacy contact, read from Clause 16 of the document rather than
+ * typed here. It was hardcoded once and drifted: the onboarding notice
+ * showed an address the policy did not mention anywhere, which is how a
+ * grievance goes to a mailbox nobody reads.
+ */
+export const CONTACT_EMAIL = {json.dumps(contact)};
 
 export const SUMMARY = {json.dumps(parts(preamble)[2].replace("In short. ", ""))};
 

@@ -41,9 +41,13 @@ export const POLICY_URL = "https://easewellness.org/privacy-policy";
  */
 export const CONSENT_VERSION = LAST_UPDATED;
 
-/** One address for everything. Three addresses across two domains is how a
- *  grievance goes unanswered and a DPDP obligation gets missed. */
-export const CONTACT_EMAIL = "easehealthapp@gmail.com";
+/**
+ * The privacy contact, read from Clause 16 of the document rather than
+ * typed here. It was hardcoded once and drifted: the onboarding notice
+ * showed an address the policy did not mention anywhere, which is how a
+ * grievance goes to a mailbox nobody reads.
+ */
+export const CONTACT_EMAIL = "support@easewellness.org";
 
 export const SUMMARY = "Ease keeps your cycle and health logs in your own account, with its primary database hosted in the Republic of Korea. Other users cannot see them, and our personnel do not access them except in the limited cases set out in Clause 7.3. We do not sell your Personal Data, and we do not use it for advertising. Service providers, including some outside India, may receive limited data needed for their functions, as further described in Clause 8. You can withdraw your Consent and request account deletion through the App or the contact in Clause 16. Deletion is subject to the limited legal-retention and backup arrangements in Clause 10. Uninstalling the App does not delete your server account.";
 
@@ -107,16 +111,16 @@ export const PRIVACY_POLICY: Clause[] = [
     n: 5,
     title: "Purposes of Processing",
     blocks: [
-      { kind: "p", text: "5.1 We process each category of Personal Data only for the purposes set out below: Category" },
+      { kind: "p", text: "5.1 We process each category of Personal Data only for the purposes set out below:" },
       {
         kind: "defs",
         items: [
-          { term: "Account data", body: "Basis: Creating and securing your account; letting you sign in on another device; confirming you are 18 or over; communicating with you about the Services" },
-          { term: "Health Data", body: "Basis: Showing where you are in your cycle; displaying your history; enabling on-device pattern analysis; tailoring the general guidance you see" },
-          { term: "Calendar data", body: "Basis: Displaying your events alongside your cycle phases" },
-          { term: "Subscription data", body: "Basis: Confirming your entitlement to the Premium Subscription" },
-          { term: "Support data", body: "Basis: Responding to your queries, requests and grievances" },
-          { term: "Technical, security and consent records (Clause 4.2.6)", body: "Basis: Securing the Services; detecting and investigating unauthorized access; recording Consent; handling rights requests and grievances; meeting mandatory recordkeeping duties" },
+          { term: "Account data", body: "Purpose: Creating and securing your account; letting you sign in on another device; confirming you are 18 or over; communicating with you about the Services \u00b7 Basis: Consent" },
+          { term: "Health Data", body: "Purpose: Showing where you are in your cycle; displaying your history; enabling on-device pattern analysis; tailoring the general guidance you see \u00b7 Basis: Consent" },
+          { term: "Calendar data", body: "Purpose: Displaying your events alongside your cycle phases \u00b7 Basis: Separate Consent, given when you connect Google Calendar" },
+          { term: "Subscription data", body: "Purpose: Confirming your entitlement to the Premium Subscription \u00b7 Basis: Consent;  or performing the Terms in relation to Clause 5.2, only where applicable" },
+          { term: "Support data", body: "Purpose: Responding to your queries, requests and grievances \u00b7 Basis: Consent; or compliance with Applicable Law only to the extent authorized, as stated further in Clause 5.2" },
+          { term: "Technical, security and consent records (Clause 4.2.6)", body: "Purpose: Securing the Services; detecting and investigating unauthorized access; recording Consent; handling rights requests and grievances; meeting mandatory recordkeeping duties \u00b7 Basis: Consent where required; processing required or authorized by Applicable Law only as described in Clause 5.2" },
         ],
       },
       { kind: "p", text: "5.2 We may process Personal Data without Consent only to the extent a specific provision of Applicable Law requires or authorizes that processing and its conditions are met. When the relevant DPDP provisions apply, this may include the particular legitimate uses in section 7, such as disclosures legally required to the State or compliance with a qualifying court order. We do not rely on a general commercial \u201clegitimate interest\u201d or performance of the Terms as an independent ground under the DPDP Act. Any legal-rights or incident-related processing must be necessary, proportionate to its lawful purpose and consistent with applicable safeguards." },
@@ -154,15 +158,15 @@ export const PRIVACY_POLICY: Clause[] = [
     blocks: [
       { kind: "p", text: "8.1 Storage. Your account data, Health Data, calendar data and subscription data are stored in a managed PostgreSQL database operated for us by Supabase, hosted in Seoul, Republic of Korea  (AWS ap-northeast-2). A copy of your data is also stored on your device, so that the App works offline. Hosting in the Republic of Korea does not mean that all support, authentication, metadata, backups or sub-processor access occurs only in India; any such processing is described in Clause 8.3 and comply with Clause 8.4." },
       { kind: "p", text: "8.2 Security. We maintain reasonable technical and organizational safeguards appropriate to the nature of the Personal Data and the risks of processing. These include row-level security on every database table, encryption in transit using TLS, encryption at rest, and restriction of server-side privileges to operations such as account deletion. We apply access controls, confidentiality obligations, incident response and processor safeguards appropriate to the risks and as required by Applicable Law. No system is completely secure; this does not limit our legal responsibilities." },
-      { kind: "p", text: "8.3 Recipients. For routine service operations we share Personal Data only with the recipients described below, limited to the data necessary for their stated functions. Exceptional disclosures are addressed separately in Clause 9. Recipient" },
+      { kind: "p", text: "8.3 Recipients. For routine service operations we share Personal Data only with the recipients described below, limited to the data necessary for their stated functions. Exceptional disclosures are addressed separately in Clause 9." },
       {
         kind: "defs",
         items: [
-          { term: "Supabase", body: "Role: Account data, Health Data, calendar data and subscription data described in Clauses 4.2.1\u20134.2.4; technical and consent records only to the extent actually hosted, following confirmation under Clause 4.2.6 \u00b7 Location: Data Processor: database and authentication hosting" },
-          { term: "RevenueCat, Inc.", body: "Role: Account identifier; subscription status \u00b7 Location: Data Processor: subscription management" },
-          { term: "Apple / Google (payment)", body: "Role: Payment details; purchase record \u00b7 Location: Independent Data Fiduciary under its own policy" },
-          { term: "Apple / Google (sign-in)", body: "Role: Authentication requests and related technical data; the Platform Provider supplies an identity token to Ease. \u00b7 Location: Independent Data Fiduciary under its own policy" },
-          { term: "Google Calendar", body: "Role: None; read-only access \u00b7 Location: Source of calendar data only" },
+          { term: "Supabase", body: "Data received: Account data, Health Data, calendar data and subscription data described in Clauses 4.2.1\u20134.2.4; technical and consent records only to the extent actually hosted, following confirmation under Clause 4.2.6 \u00b7 Role: Data Processor: database and authentication hosting \u00b7 Location: Seoul, Republic of Korea" },
+          { term: "RevenueCat, Inc.", body: "Data received: Account identifier; subscription status \u00b7 Role: Data Processor: subscription management \u00b7 Location: United States of America" },
+          { term: "Apple / Google (payment)", body: "Data received: Payment details; purchase record \u00b7 Role: Independent Data Fiduciary under its own policy \u00b7 Location: Outside India" },
+          { term: "Apple / Google (sign-in)", body: "Data received: Authentication requests and related technical data; the Platform Provider supplies an identity token to Ease. \u00b7 Role: Independent Data Fiduciary under its own policy \u00b7 Location: Outside India" },
+          { term: "Google Calendar", body: "Data received: None; read-only access \u00b7 Role: Source of calendar data only \u00b7 Location: Not applicable" },
         ],
       },
       { kind: "p", text: "8.4 Transfers outside India. Some Personal Data is processed outside India, including by RevenueCat in the United States and by Platform Providers, as described in Clause 8.3. While rule 7 of the rules referred to in Clause 1.4 applies, transfers must ensure the same level of protection required by those rules and be necessary for performance of the lawful contract with you or made with your consent. As and when applicable, we also comply with section 16 of the DPDP Act, rule 15 of the Digital Personal Data Protection Rules, 2025, relevant Government notifications and orders, and any stricter transfer or localization requirement. Consent alone does not override a legal restriction. We do not transfer data in breach of those requirements. You may contact us under Clause 16 for information about the safeguards relevant to your data." },
