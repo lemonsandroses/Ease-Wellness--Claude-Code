@@ -111,7 +111,7 @@ fi
 
 # The policy ships inside the binary, so it has to agree with the published
 # copy on the things a regulator would check first.
-for claim in U62011DC2026PTC476771 "ap-south-1" "no analytics SDK"; do
+for claim in U62011DC2026PTC476771 "ap-northeast-2" "no analytics SDK"; do
   if grep -q "$claim" src/data/privacy.ts; then
     pass "in-app policy states: $claim"
   else
@@ -154,6 +154,16 @@ if [ -z "$declared" ]; then
   pass "Info.plist declares no device permissions"
 else
   fail "Info.plist declares permissions the policy says are unused: $declared"
+fi
+
+# Consent has to be asked for before Health Data is collected, and the policy
+# has to describe the screen that exists. Clause 6.1 described an itemised
+# onboarding notice for a while before one was built.
+if grep -q "CONSENT_ITEMS" src/screens/Onboarding.tsx 2>/dev/null &&
+   grep -q "screen of onboarding shows an itemised notice" src/data/privacy.ts 2>/dev/null; then
+  pass "consent notice exists and clause 6.1 describes it"
+else
+  fail "the consent notice and clause 6.1 have drifted apart"
 fi
 
 # The user-facing copy must not advertise meal logging either, which is harder
