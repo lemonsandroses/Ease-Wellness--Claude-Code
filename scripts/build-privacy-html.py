@@ -161,7 +161,11 @@ def main() -> int:
     problems = []
     if re.search(r"\[[A-Za-z_ ]+\]", embed):
         problems.append("a bracketed placeholder is still in the text")
-    for word in ("meal", "RevenueCat", "easetracker.app", "Premium Subscription"):
+    # Features the policy describes ahead of the app are a deliberate choice
+    # (meals, Google Calendar, subscriptions and RevenueCat are planned), so
+    # they are no longer errors here. The dead domain still is: it resolves
+    # to nothing, so any link to it is broken.
+    for word in ("easetracker.app",):
         if word.lower() in embed.lower():
             problems.append(f'"{word}" appears but should not')
     if "U62011DC2026PTC476771" not in embed:

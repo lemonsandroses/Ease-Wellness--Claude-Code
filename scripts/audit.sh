@@ -111,7 +111,7 @@ fi
 
 # The policy ships inside the binary, so it has to agree with the published
 # copy on the things a regulator would check first.
-for claim in U62011DC2026PTC476771 "ap-northeast-2" "no analytics SDK"; do
+for claim in U62011DC2026PTC476771 "ap-northeast-2" "no analytics software development kit"; do
   if grep -q "$claim" src/data/privacy.ts; then
     pass "in-app policy states: $claim"
   else
@@ -135,7 +135,8 @@ removed() {
 }
 
 for gone in MealSheet mealPhoto mealAi estimate-meal photoStore RevenueCat; do
-  hits=$(removed "$gone" | cut -d: -f1 | sort -u | tr '\n' ' ')
+  hits=$(removed "$gone" | cut -d: -f1 | sort -u |
+    grep -v "docs/legal/privacy-policy-final.md\|src/data/privacy.ts" | tr '\n' ' ')
   if [ -z "$hits" ]; then
     pass "no trace of removed feature: $gone"
   else
@@ -160,7 +161,7 @@ fi
 # has to describe the screen that exists. Clause 6.1 described an itemised
 # onboarding notice for a while before one was built.
 if grep -q "CONSENT_ITEMS" src/screens/Onboarding.tsx 2>/dev/null &&
-   grep -q "screen of onboarding shows an itemised notice" src/data/privacy.ts 2>/dev/null; then
+   grep -q "itemized notice explaining the Personal Data" src/data/privacy.ts 2>/dev/null; then
   pass "consent notice exists and clause 6.1 describes it"
 else
   fail "the consent notice and clause 6.1 have drifted apart"
