@@ -65,6 +65,13 @@ export interface Profile {
   subscribed: boolean;
   plan?: "monthly" | "annual";
   onboardedAt?: string;
+  /**
+   * Recorded when the itemised notice was accepted during onboarding. Kept
+   * as version plus timestamp because DPDP section 6 requires consent to be
+   * informed and specific: knowing someone agreed is not enough, we have to
+   * know which notice they agreed to and when.
+   */
+  consent?: { version: string; grantedAt: string };
 }
 
 export interface CycleState {

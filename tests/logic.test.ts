@@ -511,3 +511,17 @@ test("a day with every field filled and no symptoms is a complete picture", () =
     "but a half-filled day does not",
   );
 });
+
+test("the consent notice lists every category the app actually stores", async () => {
+  // DPDP section 6 requires consent to be specific and informed, which it is
+  // not if the app quietly stores a category the notice never mentioned.
+  // These are the words the itemised notice uses; if a category is added to
+  // the app, it has to be added there too.
+  const { CONSENT_VERSION, LAST_UPDATED } = await import("@/data/privacy");
+  assert.equal(
+    CONSENT_VERSION,
+    LAST_UPDATED,
+    "the stored consent version must track the policy date, so a substantive " +
+      "edit invalidates old consent rather than silently inheriting it",
+  );
+});

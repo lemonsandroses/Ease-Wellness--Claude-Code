@@ -130,9 +130,14 @@ machine-learning models.
 
 ## 6. Consent and withdrawal
 
-6.1 **How Consent is given.** When you create an account, the App tells you
-what is collected and why, and links to this Privacy Policy. You consent by a
-clear affirmative action. This is separate from accepting the Terms.
+6.1 **How Consent is given.** Before any Health Data is collected, the first
+screen of onboarding shows an itemised notice: each category of Personal Data,
+the purpose it is used for, what we never do with it, how to withdraw, and a
+link to this Privacy Policy. You consent by ticking a box that starts unticked
+and then continuing; nothing is collected until you do. Silence, inactivity, a
+preselected box or continued use alone is not Consent. We record which version
+of the notice you agreed to and when. This is separate from accepting the
+Terms.
 
 6.2 **Withdrawing Consent.** Under section 6(4) of the DPDP Act you may
 withdraw Consent at any time, as easily as you gave it. Ease cannot function

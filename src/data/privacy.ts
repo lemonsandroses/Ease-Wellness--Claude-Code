@@ -38,6 +38,17 @@ export const LAST_UPDATED = "1 December 2026";
 
 export const POLICY_URL = "https://easewellness.org/privacy-policy";
 
+/**
+ * The version of the notice a person agreed to.
+ *
+ * DPDP section 6 requires consent to be specific and informed, which means a
+ * record of *what* was agreed, not merely that something was. Tied to the
+ * policy date so the two cannot drift: change LAST_UPDATED for a substantive
+ * edit and the stored consent no longer matches, which is the signal that
+ * fresh consent is needed under Clause 15.1.
+ */
+export const CONSENT_VERSION = LAST_UPDATED;
+
 /** One address for everything. Three addresses across two domains is how a
  *  grievance goes unanswered and a DPDP obligation gets missed. */
 export const CONTACT_EMAIL = "easehealthapp@gmail.com";
@@ -286,9 +297,13 @@ export const PRIVACY_POLICY: Clause[] = [
       {
         kind: "p",
         text:
-          "6.1 **How Consent is given.** When you create an account, the App tells you what " +
-          "is collected and why, and links to this Privacy Policy. You consent by a clear " +
-          "affirmative action. This is separate from accepting the Terms.",
+          "6.1 **How Consent is given.** Before any Health Data is collected, the first " +
+          "screen of onboarding shows an itemised notice: each category of Personal Data, " +
+          "the purpose it is used for, what we never do with it, how to withdraw, and a " +
+          "link to this Privacy Policy. You consent by ticking a box that starts unticked " +
+          "and then continuing; nothing is collected until you do. Silence, inactivity, a " +
+          "preselected box or continued use alone is not Consent. We record which version " +
+          "of the notice you agreed to and when. This is separate from accepting the Terms.",
       },
       {
         kind: "p",

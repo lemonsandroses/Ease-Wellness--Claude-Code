@@ -115,7 +115,7 @@ export default function App() {
   // The policy is a layer over whatever is behind it, not a tab: it has to be
   // reachable both from Settings inside the app and from the sign-in screen,
   // where Clause 6.1 promises it before anyone consents to anything.
-  const [policyFrom, setPolicyFrom] = useState<"settings" | "auth" | null>(null);
+  const [policyFrom, setPolicyFrom] = useState<"settings" | "auth" | "onboarding" | null>(null);
 
   // Each screen is a fresh page, so it starts at the top. Document scroll is
   // shared across them: without this, signing up lands on Home still scrolled
@@ -200,7 +200,12 @@ export default function App() {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <Atmosphere />
-        <Onboarding onDone={clear} onSignIn={() => setOverride("auth")} />
+        <Onboarding
+          onDone={clear}
+          onSignIn={() => setOverride("auth")}
+          onOpenPolicy={() => setPolicyFrom("onboarding")}
+        />
+        {policy}
       </Suspense>
     );
   }

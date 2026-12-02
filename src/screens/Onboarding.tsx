@@ -5,6 +5,7 @@ import { Button, Chip, Eyebrow } from "@/components/ui";
 import { FOCUS_OPTIONS, SYMPTOMS } from "@/data/content";
 import { useStore } from "@/lib/store";
 import { isAdult, today } from "@/lib/date";
+import { CONSENT_VERSION, CONTACT_EMAIL } from "@/data/privacy";
 import type { Pillar, Profile, SymptomId } from "@/types";
 
 const ENERGY_RHYTHMS = [
@@ -43,9 +44,38 @@ type Draft = Pick<
   | "energyRhythm"
   | "sleepTendency"
   | "movementStyle"
->;
+> & {
+  /** The checkbox on step 1. Converted to a dated consent record on finish. */
+  consented: boolean;
+};
 
-export default function Onboarding({ onDone, onSignIn }: { onDone: () => void; onSignIn: () => void }) {
+/**
+ * The itemised notice. Each line is a category we actually store and the
+ * purpose we actually use it for — checked against `PRIVACY_POLICY` clauses
+ * 4.2 and 5.1, which is where the wording comes from. Adding a category to
+ * the app without adding it here makes the consent non-specific, and so
+ * invalid.
+ */
+const CONSENT_ITEMS: { what: string; why: string }[] = [
+  { what: "Your name and date of birth", why: "to set up the account and confirm you are 18 or over" },
+  { what: "Your email", why: "only if you create an account, so your logs reach a new phone" },
+  {
+    what: "Cycle and symptom logs",
+    why: "bleeding, symptoms, energy, mood, sleep, stress and movement — to show where you are in your cycle and find patterns",
+  },
+  { what: "Events you add in Ease", why: "to show them alongside your cycle. No external calendar is read" },
+  { what: "Badges and streaks", why: "to show your progress" },
+];
+
+export default function Onboarding({
+  onDone,
+  onSignIn,
+  onOpenPolicy,
+}: {
+  onDone: () => void;
+  onSignIn: () => void;
+  onOpenPolicy: () => void;
+}) {
   const { saveProfile } = useStore();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>({
@@ -56,6 +86,7 @@ export default function Onboarding({ onDone, onSignIn }: { onDone: () => void; o
     periodLength: 5,
     focus: [],
     baselineSymptoms: [],
+    consented: false,
   });
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
@@ -66,7 +97,83 @@ export default function Onboarding({ onDone, onSignIn }: { onDone: () => void; o
   const steps = useMemo(
     () => [
       {
-        eyebrow: "Step 1 of 5 · About you",
+        eyebrow: "Step 1 of 6 · Before we start",
+        title: "What Ease collects, and why.",
+        body: "Read this before you enter anything. Nothing is collected until you agree.",
+        // DPDP section 6: consent must be free, specific, informed and
+        // unambiguous, and must come *before* processing. Onboarding used to
+        // ask for date of birth, cycle dates and baseline symptoms — Health
+        // Data — and only mention privacy afterwards, on the sign-in screen.
+        // That is consent after the fact, which is no consent at all. The
+        // notice is itemised rather than a wall of prose so "specific" and
+        // "informed" mean something, and the box starts unticked because a
+        // preselected box is expressly not consent.
+        valid: draft.consented,
+        content: (
+          <div className="space-y-4">
+            <div className="rounded-[22px] border border-veil bg-slate/60 p-4">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-gloss">
+                What you give us
+              </p>
+              <ul className="mt-2.5 space-y-2">
+                {CONSENT_ITEMS.map((item) => (
+                  <li key={item.what} className="flex gap-2.5 text-[13px] leading-relaxed text-silk">
+                    <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gloss" />
+                    <span>
+                      <span className="font-semibold text-pearl">{item.what}</span> — {item.why}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-[22px] border border-veil bg-slate/60 p-4">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-gloss">
+                What we never do
+              </p>
+              <p className="mt-2 text-[13px] leading-relaxed text-silk">
+                No advertising, no analytics, no tracking across other apps. Your health data is
+                never sold and never shared with advertisers. Other users cannot see it. Pattern
+                analysis runs on this device, not on our servers.
+              </p>
+            </div>
+
+            <p className="text-[12.5px] leading-relaxed text-ash">
+              You can withdraw at any time in Settings → Delete my account, which erases
+              everything here and on our servers. You can ask what we hold, have it corrected, or
+              raise a grievance at {CONTACT_EMAIL}. The full{" "}
+              <button
+                onClick={onOpenPolicy}
+                className="font-semibold text-plasma-bright underline underline-offset-4"
+              >
+                privacy policy
+              </button>{" "}
+              has the detail.
+            </p>
+
+            <button
+              onClick={() => set("consented", !draft.consented)}
+              aria-pressed={draft.consented}
+              className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${
+                draft.consented ? "border-gloss bg-gloss-veil" : "border-veil bg-slate"
+              }`}
+            >
+              <span
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                  draft.consented ? "border-gloss bg-gloss text-void" : "border-veil-strong bg-transparent"
+                }`}
+              >
+                {draft.consented ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
+              </span>
+              <span className="text-[13.5px] leading-relaxed text-pearl">
+                I agree to Ease collecting and using the data above for those purposes.
+              </span>
+            </button>
+          </div>
+        ),
+      },
+      {
+        eyebrow: "Step 2 of 6 · About you",
         title: "Enter two details.",
         body: "Your name and date of birth. Both stay on your device until you create an account.",
         // Date of birth is required and gated. The DPDP Act treats everyone
@@ -103,7 +210,7 @@ export default function Onboarding({ onDone, onSignIn }: { onDone: () => void; o
         ),
       },
       {
-        eyebrow: "Step 2 of 5 · Your cycle",
+        eyebrow: "Step 3 of 6 · Your cycle",
         title: "Set your last period start date.",
         body: "An approximate date is enough. Ease refines it as you log, so it never needs to be exact.",
         valid: true,
@@ -144,7 +251,7 @@ export default function Onboarding({ onDone, onSignIn }: { onDone: () => void; o
         ),
       },
       {
-        eyebrow: "Step 3 of 5 · Your focus",
+        eyebrow: "Step 4 of 6 · Your focus",
         title: "Choose what to work on first.",
         body: "Select as many as apply. This decides what Ease puts in front of you on the home screen.",
         valid: draft.focus.length > 0,
@@ -173,7 +280,7 @@ export default function Onboarding({ onDone, onSignIn }: { onDone: () => void; o
         ),
       },
       {
-        eyebrow: "Step 4 of 5 · Your symptoms",
+        eyebrow: "Step 5 of 6 · Your symptoms",
         title: "Select the symptoms you get.",
         body: "Ease tracks each one against your cycle, so you can see what actually moves it.",
         valid: true,
@@ -192,7 +299,7 @@ export default function Onboarding({ onDone, onSignIn }: { onDone: () => void; o
         ),
       },
       {
-        eyebrow: "Step 5 of 5 · Your rhythm",
+        eyebrow: "Step 6 of 6 · Your rhythm",
         title: "Describe a normal day.",
         body: "Energy, sleep and movement. Ease matches the steps it gives you to your real capacity.",
         valid: true,
@@ -218,7 +325,14 @@ export default function Onboarding({ onDone, onSignIn }: { onDone: () => void; o
   const current = steps[Math.min(step, steps.length - 1)];
 
   const finish = () => {
-    saveProfile({ ...draft, onboardedAt: today() });
+    // `consented` is the checkbox; what gets stored is the evidence — which
+    // notice, and when. A bare boolean would not show what was agreed to.
+    const { consented: _agreed, ...profile } = draft;
+    saveProfile({
+      ...profile,
+      onboardedAt: today(),
+      consent: { version: CONSENT_VERSION, grantedAt: new Date().toISOString() },
+    });
     onDone();
   };
 
